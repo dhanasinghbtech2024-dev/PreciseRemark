@@ -1,0 +1,20 @@
+# Environment variables and API keys
+.env
+
+# Experiment outputs
+results/generated/
+results/generated_v2/
+results/generated_v3/
+results/generated_31lite/
+results/generated_pilot_v2/
+results/remarks*.txt
+results/*.csv
+!results/results_hard46_v2.csv
+!results/results_hard46_v3_comp.csv
+!results/results_hard46_31lite_v3.csv
+results/*.bin
+results/*.exe
+
+# Python cache
+__pycache__/
+*.py[cod]

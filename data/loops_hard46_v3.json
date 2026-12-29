@@ -1,0 +1,816 @@
+[
+  {
+    "name": "s1113",
+    "file": "data/tsvc_extracted/s1113.c",
+    "func": "s1113",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "unknown-direction"
+  },
+  {
+    "name": "s116",
+    "file": "data/tsvc_extracted/s116.c",
+    "func": "s116",
+    "arrays": [
+      "a"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "write-after-read"
+  },
+  {
+    "name": "s123",
+    "file": "data/tsvc_extracted/s123.c",
+    "func": "s123",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "live-out-scalar"
+  },
+  {
+    "name": "s124",
+    "file": "data/tsvc_extracted/s124.c",
+    "func": "s124",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch"
+  },
+  {
+    "name": "s128",
+    "file": "data/tsvc_extracted/s128.c",
+    "func": "s128",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-stride"
+  },
+  {
+    "name": "s161",
+    "file": "data/tsvc_extracted/s161.c",
+    "func": "s161",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "unknown-direction"
+  },
+  {
+    "name": "s1161",
+    "file": "data/tsvc_extracted/s1161.c",
+    "func": "s1161",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "unknown-direction"
+  },
+  {
+    "name": "s211",
+    "file": "data/tsvc_extracted/s211.c",
+    "func": "s211",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 2,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "read-after-write"
+  },
+  {
+    "name": "s212",
+    "file": "data/tsvc_extracted/s212.c",
+    "func": "s212",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 1,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "write-after-read"
+  },
+  {
+    "name": "s1213",
+    "file": "data/tsvc_extracted/s1213.c",
+    "func": "s1213",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 2,
+    "compiler_pass_remark_count": 2,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "read-after-write"
+  },
+  {
+    "name": "s221",
+    "file": "data/tsvc_extracted/s221.c",
+    "func": "s221",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 1,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "read-after-write"
+  },
+  {
+    "name": "s222",
+    "file": "data/tsvc_extracted/s222.c",
+    "func": "s222",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 2,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "read-after-write"
+  },
+  {
+    "name": "s241",
+    "file": "data/tsvc_extracted/s241.c",
+    "func": "s241",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 1,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "write-after-read"
+  },
+  {
+    "name": "s243",
+    "file": "data/tsvc_extracted/s243.c",
+    "func": "s243",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 2,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "write-after-read"
+  },
+  {
+    "name": "s244",
+    "file": "data/tsvc_extracted/s244.c",
+    "func": "s244",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 2,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "write-after-read"
+  },
+  {
+    "name": "s1244",
+    "file": "data/tsvc_extracted/s1244.c",
+    "func": "s1244",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 1,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "write-after-read"
+  },
+  {
+    "name": "s2251",
+    "file": "data/tsvc_extracted/s2251.c",
+    "func": "s2251",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "live-out-scalar"
+  },
+  {
+    "name": "s3251",
+    "file": "data/tsvc_extracted/s3251.c",
+    "func": "s3251",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 1,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "distributable-raw"
+  },
+  {
+    "name": "s253",
+    "file": "data/tsvc_extracted/s253.c",
+    "func": "s253",
+    "arrays": [
+      "c",
+      "a",
+      "b",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch"
+  },
+  {
+    "name": "s254",
+    "file": "data/tsvc_extracted/s254.c",
+    "func": "s254",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "live-out-scalar"
+  },
+  {
+    "name": "s255",
+    "file": "data/tsvc_extracted/s255.c",
+    "func": "s255",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "live-out-scalar"
+  },
+  {
+    "name": "s261",
+    "file": "data/tsvc_extracted/s261.c",
+    "func": "s261",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "read-after-write"
+  },
+  {
+    "name": "s271",
+    "file": "data/tsvc_extracted/s271.c",
+    "func": "s271",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch"
+  },
+  {
+    "name": "s273",
+    "file": "data/tsvc_extracted/s273.c",
+    "func": "s273",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch"
+  },
+  {
+    "name": "s274",
+    "file": "data/tsvc_extracted/s274.c",
+    "func": "s274",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch"
+  },
+  {
+    "name": "s276",
+    "file": "data/tsvc_extracted/s276.c",
+    "func": "s276",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch"
+  },
+  {
+    "name": "s277",
+    "file": "data/tsvc_extracted/s277.c",
+    "func": "s277",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 1,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "read-after-write"
+  },
+  {
+    "name": "s278",
+    "file": "data/tsvc_extracted/s278.c",
+    "func": "s278",
+    "arrays": [
+      "b",
+      "a",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch"
+  },
+  {
+    "name": "s279",
+    "file": "data/tsvc_extracted/s279.c",
+    "func": "s279",
+    "arrays": [
+      "b",
+      "a",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch"
+  },
+  {
+    "name": "s1279",
+    "file": "data/tsvc_extracted/s1279.c",
+    "func": "s1279",
+    "arrays": [
+      "c",
+      "a",
+      "b",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch"
+  },
+  {
+    "name": "s2711",
+    "file": "data/tsvc_extracted/s2711.c",
+    "func": "s2711",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch"
+  },
+  {
+    "name": "s2712",
+    "file": "data/tsvc_extracted/s2712.c",
+    "func": "s2712",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch"
+  },
+  {
+    "name": "s281",
+    "file": "data/tsvc_extracted/s281.c",
+    "func": "s281",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "unknown-direction"
+  },
+  {
+    "name": "s291",
+    "file": "data/tsvc_extracted/s291.c",
+    "func": "s291",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "live-out-scalar"
+  },
+  {
+    "name": "s292",
+    "file": "data/tsvc_extracted/s292.c",
+    "func": "s292",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "live-out-scalar"
+  },
+  {
+    "name": "s3112",
+    "file": "data/tsvc_extracted/s3112.c",
+    "func": "s3112",
+    "arrays": [
+      "b",
+      "a"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "fp-reorder"
+  },
+  {
+    "name": "s321",
+    "file": "data/tsvc_extracted/s321.c",
+    "func": "s321",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 1,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "read-after-write"
+  },
+  {
+    "name": "s322",
+    "file": "data/tsvc_extracted/s322.c",
+    "func": "s322",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 2,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "read-after-write"
+  },
+  {
+    "name": "s323",
+    "file": "data/tsvc_extracted/s323.c",
+    "func": "s323",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 1,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "read-after-write"
+  },
+  {
+    "name": "s341",
+    "file": "data/tsvc_extracted/s341.c",
+    "func": "s341",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "live-out-scalar"
+  },
+  {
+    "name": "s342",
+    "file": "data/tsvc_extracted/s342.c",
+    "func": "s342",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "live-out-scalar"
+  },
+  {
+    "name": "s441",
+    "file": "data/tsvc_extracted/s441.c",
+    "func": "s441",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch"
+  },
+  {
+    "name": "s443",
+    "file": "data/tsvc_extracted/s443.c",
+    "func": "s443",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch"
+  },
+  {
+    "name": "s453",
+    "file": "data/tsvc_extracted/s453.c",
+    "func": "s453",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "fp-reorder"
+  },
+  {
+    "name": "s482",
+    "file": "data/tsvc_extracted/s482.c",
+    "func": "s482",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "early-exit"
+  },
+  {
+    "name": "s4117",
+    "file": "data/tsvc_extracted/s4117.c",
+    "func": "s4117",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "array-bounds"
+  }
+]

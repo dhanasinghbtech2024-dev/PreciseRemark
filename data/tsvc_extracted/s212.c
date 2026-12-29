@@ -1,0 +1,6 @@
+void s212(int LEN, float *a, float *b, float *c, float *d) {
+for (int i = 0; i < LEN-1; i++) {
+            a[i] *= c[i];
+            b[i] += a[i + 1] * d[i];
+        }
+}

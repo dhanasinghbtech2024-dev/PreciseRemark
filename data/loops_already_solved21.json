@@ -1,0 +1,316 @@
+[
+  {
+    "name": "s000",
+    "file": "data/tsvc_extracted/s000.c",
+    "func": "s000",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": true,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "already_solved"
+  },
+  {
+    "name": "s111",
+    "file": "data/tsvc_extracted/s111.c",
+    "func": "s111",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": true,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "already_solved"
+  },
+  {
+    "name": "s1111",
+    "file": "data/tsvc_extracted/s1111.c",
+    "func": "s1111",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": true,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "already_solved"
+  },
+  {
+    "name": "s112",
+    "file": "data/tsvc_extracted/s112.c",
+    "func": "s112",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": true,
+    "python_remark_count": 1,
+    "compiler_pass_remark_count": 0,
+    "role": "already_solved"
+  },
+  {
+    "name": "s1112",
+    "file": "data/tsvc_extracted/s1112.c",
+    "func": "s1112",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": true,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "already_solved"
+  },
+  {
+    "name": "s113",
+    "file": "data/tsvc_extracted/s113.c",
+    "func": "s113",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": true,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "already_solved"
+  },
+  {
+    "name": "s121",
+    "file": "data/tsvc_extracted/s121.c",
+    "func": "s121",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": true,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "already_solved"
+  },
+  {
+    "name": "s127",
+    "file": "data/tsvc_extracted/s127.c",
+    "func": "s127",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": true,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "already_solved"
+  },
+  {
+    "name": "s131",
+    "file": "data/tsvc_extracted/s131.c",
+    "func": "s131",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": true,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "already_solved"
+  },
+  {
+    "name": "s173",
+    "file": "data/tsvc_extracted/s173.c",
+    "func": "s173",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": true,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "already_solved"
+  },
+  {
+    "name": "s176",
+    "file": "data/tsvc_extracted/s176.c",
+    "func": "s176",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": true,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "already_solved"
+  },
+  {
+    "name": "s1221",
+    "file": "data/tsvc_extracted/s1221.c",
+    "func": "s1221",
+    "arrays": [
+      "b",
+      "a"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": true,
+    "python_remark_count": 1,
+    "compiler_pass_remark_count": 0,
+    "role": "already_solved"
+  },
+  {
+    "name": "s2244",
+    "file": "data/tsvc_extracted/s2244.c",
+    "func": "s2244",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": true,
+    "python_remark_count": 1,
+    "compiler_pass_remark_count": 0,
+    "role": "already_solved"
+  },
+  {
+    "name": "s251",
+    "file": "data/tsvc_extracted/s251.c",
+    "func": "s251",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": true,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "already_solved"
+  },
+  {
+    "name": "s1251",
+    "file": "data/tsvc_extracted/s1251.c",
+    "func": "s1251",
+    "arrays": [
+      "b",
+      "a",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": true,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "already_solved"
+  },
+  {
+    "name": "s252",
+    "file": "data/tsvc_extracted/s252.c",
+    "func": "s252",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": true,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "already_solved"
+  },
+  {
+    "name": "s1281",
+    "file": "data/tsvc_extracted/s1281.c",
+    "func": "s1281",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": true,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "already_solved"
+  },
+  {
+    "name": "s293",
+    "file": "data/tsvc_extracted/s293.c",
+    "func": "s293",
+    "arrays": [
+      "a"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": true,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "already_solved"
+  },
+  {
+    "name": "s319",
+    "file": "data/tsvc_extracted/s319.c",
+    "func": "s319",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": true,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "already_solved"
+  },
+  {
+    "name": "s431",
+    "file": "data/tsvc_extracted/s431.c",
+    "func": "s431",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": true,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "already_solved"
+  },
+  {
+    "name": "s452",
+    "file": "data/tsvc_extracted/s452.c",
+    "func": "s452",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": true,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "already_solved"
+  }
+]

@@ -1,0 +1,592 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{array}
+\usepackage[hidelinks,colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!65!black]{hyperref}
+
+\graphicspath{{figures/}}
+
+\lstdefinestyle{cstyle}{
+  language=C,
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{gray!8},
+  frame=single,
+  rulecolor=\color{gray!45},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+
+\title{Closing the Compiler--Agent Interface Gap: An Automated, Lowering-Aware LLVM~18 Pass for Structured Auto-Vectorization Remarks}
+
+\author{
+  \IEEEauthorblockN{Dhananjay Singh}
+  \IEEEauthorblockA{Department of ICFAI Tech\\
+  ICFAI University, Jaipur, India\\
+  Email: \href{mailto:dhanasingh.btech2024@iujaipur.edu.in}{dhanasingh.btech2024@iujaipur.edu.in} \quad|\quad Code: \href{https://github.com/dhanasinghbtech2024-dev/PreciseRemark}{github.com/dhanasinghbtech2024-dev/PreciseRemark}}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Modern AI coding agents increasingly optimize performance-critical kernels by refactoring source code to trigger trusted compiler transformations such as auto-vectorization, rather than emitting fragile, architecture-specific SIMD intrinsics. However, legacy compiler interfaces obscure static analyses behind unstructured, lossy optimization remarks designed for human intuition rather than machine logic. Deo, Campanoni, and McMichen (CoDAIM~2026) demonstrated on the Test Suite for Vectorizing Compilers (TSVC) that hand-written precise dependence remarks unlock substantial vectorization gains, whereas ambiguous remarks induce semantic-breaking hallucinations. Yet because those remarks were authored manually, it remained open whether an automated, in-compiler LLVM analysis pass can produce comparably actionable signals at scale---and whether those signals remain effective once shortcut directives (\texttt{\#pragma}, \texttt{restrict}) and model-fallback confounders are strictly eliminated.
+
+We design, implement, and iteratively refine \textsc{PreciseRemarks}, a strictly read-only LLVM~18 new-pass-manager plugin (\texttt{PreservedAnalyses::all()}) executing inside unmodified Clang~18.1.8 at \texttt{-O3} immediately before the Loop Vectorizer. Across three engineering iterations (\textnormal{v1}$\rightarrow$\textnormal{v2}$\rightarrow$\textnormal{v3}), the pass emits source-grounded, lowering-aware diagnostics across five blocker classes: memory dependences (true IR temporal order, exact source expressions from \texttt{-g} \texttt{DebugLoc}, ScalarEvolution distances, self-recurrence vs.\ cross-statement/distributable flow, and read-and-written buffer hazards), non-reduction carried/live-out scalars, \texttt{LoopAccessAnalysis} failure reports, structural blockers, and cost-model control-flow/stride/floating-point cues. Auditing 78 extracted 1D TSVC kernels against unmodified Clang~18.1.8 \texttt{-O3} uncovers significant benchmark drift and extraction hazards: 21 kernels already auto-vectorize without rewriting, 9 reduction kernels vanish under dead-code elimination once checksum/return sinks are stripped, 1 misses \texttt{<math.h>}, and 1 requires an \texttt{int *indx} pointer, leaving 46 verified live, compiling, unvectorized float-array kernels (14 of which auto-vectorize under \texttt{-O3 -march=native}). \textsc{PreciseRemarks}~v3 achieves \textbf{100.0\% diagnostic coverage (46/46)}, \textbf{0.0\% false alarms (0/21)} on already-vectorized loops, and byte-identical assembly.
+
+Across \textbf{2,601 complete, zero-API-failure single-model trials} spanning two models, separating genuine source rewrites (\textsc{PURE\_SOURCE}: no \texttt{restrict}, no \texttt{\#pragma}) from pragma shortcuts exposes a severe confound in Clang's default vague remarks (15.2\% \texttt{\#pragma} rate vs.\ 0.5\% for v3). On \texttt{gemini-3.5-flash-lite} ($n=414$/condition), \textsc{Pass~v3} attains \textbf{44.9\%} \textsc{PURE\_SOURCE} (\textbf{45.2\%} \textsc{COARSE}), significantly outperforming \texttt{no\_remarks} (35.7\%, $p=0.0087$; +13.0\,pp at $T=0.2$), \texttt{vague\_remarks} (20.3\%, $p<10^{-13}$, \textbf{2.21$\times$}), and \textsc{Pass~v2} (34.8\%, $p=0.0036$). On a completely unseen weaker model (\texttt{gemini-3.1-flash-lite}, $n=276$/condition), \textsc{Pass~v3} generalizes even more strongly: \textbf{45.7\%} \textsc{PURE\_SOURCE} (\textbf{48.9\%} \textsc{COARSE}) vs.\ 32.6\% \texttt{no\_remarks} ($p=0.0022$) and 29.7\% \texttt{vague\_remarks} ($p=0.00015$), with \textbf{0.0\% \texttt{restrict}} usage. Notable zero-to-100\% swings include \texttt{s443} (0/30 across all baselines and v2 $\rightarrow$ \textbf{15/15} across both models with v3), \texttt{s271}/\texttt{s2711} (0/9 v2 $\rightarrow$ \textbf{9/9 v3}), and \texttt{s128}/\texttt{s253} (0/6 $\rightarrow$ \textbf{6/6} on unseen \texttt{3.1-flash-lite}). Finally, on 13 shared recurrence loops, our LLVM IR pass (Layer~2) cuts semantic-breaking bugs from 64.1\% (\texttt{no\_remarks}) and 61.5\% (lexical source-regex Layer~1) down to 40.2\% (v2, $p=0.0016$) and 44.4\% (v3).
+\end{abstract}
+
+\begin{IEEEkeywords}
+LLVM pass plugin, compiler optimization remarks, auto-vectorization, TSVC benchmark, dependence analysis, AI coding agents, differential testing, code refactoring.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Large language models (LLMs) are rapidly transitioning from passive code-completion assistants into autonomous performance engineers capable of transforming C/C++ kernels~\cite{cummins2023llm,cummins2024metallm,wei2025astra}. Two competing paradigms have emerged for LLM-driven vectorization. The first paradigm synthesizes low-level SIMD intrinsics or assembly directly~\cite{taneja2025llmvec,wei2025astra}, achieving peak control at the cost of portability, maintainability, and exposure to subtle undefined behavior unless backed by formal proof engines~\cite{lopes2021alive2,fang2026veriopt,kwon2026cov}. The second paradigm keeps the compiler as the trusted code generator: the AI agent performs high-level, portable \emph{source-code refactoring}---such as loop distribution, temporary buffering, index linearization, or multiplicative masking---to satisfy the compiler's static legality checks and cost model~\cite{deo2026remarks,zheng2025vectrans}.
+
+Despite its safety and portability advantages, the source-refactoring paradigm faces a fundamental systems bottleneck: the \emph{compiler--agent diagnostic interface}. Production compilers such as Clang/LLVM~\cite{lattner2004llvm} communicate failed optimizations through human-oriented remarks (\texttt{-Rpass-missed}, \texttt{-Rpass-analysis})~\cite{llvmremarks}. When a loop fails to vectorize, Clang frequently emits opaque messages such as \emph{``unsafe dependent memory operations in loop''} or \emph{``the cost-model indicates that vectorization is not beneficial,''} omitting the conflicting source expressions, the true temporal dependence direction, whether an independent statement can be distributed out, and which lowering pattern will satisfy the vectorizer's cost model.
+
+In a foundational study at CoDAIM~2026, Deo, Campanoni, and McMichen~\cite{deo2026remarks} demonstrated on TSVC~\cite{maleki2011tsvc,callahan1988tsvc} that this interface opacity directly limits agent performance. Using Qwen2.5-Coder~(7B)~\cite{qwen2024coder}, supplying Clang remarks increased vectorization success from 0.80\% to 2.68\% at $T=0.8$ (3.3$\times$), while \emph{hand-written} precise dependence remarks yielded dramatic deltas: $+45.0$\,pp on write-after-read (WAR) dependences at $T=0.2$ and $+50.0$\,pp on read-after-write (RAW) dependences at $T=0.8$. Conversely, vague remarks such as Clang's \texttt{NonReductionValue} induced semantic-breaking hallucinations.
+
+Because those precise remarks were authored manually for illustrative loops, several critical research and engineering questions remained open:
+\begin{itemize}
+  \item \textbf{RQ1 (Automation \& Coverage):} Can an automated, read-only LLVM analysis pass running inside unmodified Clang produce precise, source-grounded remarks across \emph{all} vectorization blocker classes on real TSVC kernels without altering generated IR or assembly?
+  \item \textbf{RQ2 (Metric Integrity \& Shortcuts):} Do apparent gains from Clang's default remarks reflect genuine source-level refactoring, or are they inflated by \texttt{\#pragma} hints and contract-breaking \texttt{restrict} qualifiers?
+  \item \textbf{RQ3 (Lowering-Aware Guidance):} Does aligning prescriptive remark wording with the target compiler's actual IR lowering and cost model (e.g., multiplicative masking vs.\ ternary \texttt{select}) yield measurable, statistically significant gains over both \texttt{no\_remarks} and generic dependence remarks?
+  \item \textbf{RQ4 (Out-of-Model Generalization):} Do those gains transfer to an unseen, lower-capacity LLM tier without overfitting the pass?
+  \item \textbf{RQ5 (IR Analysis vs.\ Source Pattern Matching):} How much do real LLVM IR dependences (Layer~2) reduce semantic bugs relative to lightweight lexical regex pattern matching (Layer~1)?
+\end{itemize}
+
+\subsection{Concrete Motivating Example}
+Consider TSVC kernel \texttt{s271}:
+\begin{lstlisting}[style=cstyle]
+for (int i = 0; i < LEN; i++)
+    if (b[i] > (float)0.) a[i] += b[i] * c[i];
+\end{lstlisting}
+Under unmodified Clang~18.1.8 \texttt{-O3} (default x86-64 SSE2 target), the loop is rejected with \emph{``the cost-model indicates that vectorization is not beneficial''}---giving the agent no hint \emph{why}. When our initial \textsc{PreciseRemarks}~v2 pass suggested converting the branch into a ternary select (\texttt{cond ? x : 0.0f}), Clang~18 folded it right back into an IR \texttt{select} rejected by the same cost model, yielding \textbf{0/9} successes on \texttt{gemini-3.5-flash-lite}. When \textsc{PreciseRemarks}~v3 replaced that advice with \emph{lowering-aware multiplicative masking} (\texttt{float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;}), Clang lowered it to unconditional \texttt{fmul}/\texttt{fadd} instructions and success jumped from \textbf{0/9 $\rightarrow$ 9/9 (100\%)}.
+
+\subsection{Contributions}
+This paper addresses RQ1--RQ5 through five contributions:
+\begin{enumerate}
+  \item \textbf{Automated LLVM~18 Pass (\textsc{PreciseRemarks} v1$\rightarrow$v3):} A strictly read-only new-pass-manager plugin~\cite{llvmnpm} executing inside unmodified Clang~18.1.8 \texttt{-O3}, advancing coverage on verified live hard TSVC kernels from 43.5\% (v1) $\rightarrow$ 93.5\% (v2) $\rightarrow$ \textbf{100.0\% (v3, 46/46)}, reducing false alarms on already-vectorized loops to \textbf{0/21 (0.0\%)}, and preserving byte-identical assembly.
+  \item \textbf{TSVC Benchmark Hygiene \& Compiler-Drift Audit:} We systematically audit 78 extracted 1D TSVC kernels, documenting 21 already-vectorized loops, 9 dead-code-eliminated reduction kernels, 1 missing \texttt{<math.h>} header, 1 integer-pointer kernel, and 14 cost-model loops solved purely by \texttt{-O3 -march=native}.
+  \item \textbf{Shortcut-Free Multi-Array Evaluation:} Across \textbf{2,601 complete, zero-API-failure single-model trials} using multi-array differential testing, we separate \textsc{PURE\_SOURCE} (no \texttt{restrict}, no \texttt{\#pragma}) from \textsc{COARSE}, uncovering an 8--30$\times$ \texttt{\#pragma} shortcut confound in Clang's default remarks.
+  \item \textbf{Lowering-Aware Refinement \& Unseen-Model Validation:} \textsc{Pass~v3} delivers statistically significant global gains over both \texttt{no\_remarks} and \texttt{vague\_remarks} on \emph{two} distinct LLM tiers: \texttt{gemini-3.5-flash-lite} (+9.2\,pp vs.\ none, $p=0.0087$; 2.21$\times$ vs.\ vague, $p<10^{-13}$) and unseen \texttt{gemini-3.1-flash-lite} (+13.1\,pp vs.\ none, $p=0.0022$; +16.0\,pp vs.\ vague, $p=0.00015$, with 0.0\% \texttt{restrict}).
+  \item \textbf{Layer~1 vs.\ Layer~2 Ablation \& Failure Taxonomy:} On 13 shared recurrence loops, LLVM IR analysis (Layer~2) slashes semantic bugs from 64.1\% (\texttt{no\_remarks}) and 61.5\% (Layer~1 regex) to 40.2\% (v2, $p=0.0016$) and 44.4\% (v3). We also catalog 17 real runtime crashes in \texttt{3.1-flash-lite} outputs (misaligned \texttt{\_\_builtin\_assume\_aligned} and index overflow).
+\end{enumerate}
+
+The remainder of this paper is organized as follows. Section~II surveys related work. Section~III details the \textsc{PreciseRemarks} v1$\rightarrow$v3 architecture. Section~IV describes the benchmark hygiene audit and experimental protocol. Section~V presents global, temperature-stratified, blocker-level, and Layer-1 vs.\ Layer-2 results. Section~VI provides code-level case studies and error analysis. Section~VII presents the complete 46-loop empirical appendix table. Section~VIII discusses implications and limitations, and Section~IX concludes.
+
+\section{Background and Related Work}
+\subsection{Foundation Models for Compiler Optimization}
+Cummins et al.~\cite{cummins2023llm} pioneered training transformer models directly on LLVM IR to predict optimization passes and reduce code size, subsequently releasing the open-weight Meta LLM Compiler suite (7B and 13B)~\cite{cummins2024metallm}. Grubisi{\'c} et al.~\cite{grubisic2024feedback} showed that iteratively supplying compiler-generated feedback (errors and IR diagnostics) improves LLM optimization reliability. Our work operates at the complementary \emph{source-refactoring layer}, exposing fine-grained loop analyses from inside Clang to guide semantics-preserving C transformations.
+
+\subsection{LLM-Assisted Auto-Vectorization and Verification}
+Several systems automate vectorization or GPU kernel tuning by pairing LLMs with execution or formal verification. LLM-Vectorizer~\cite{taneja2025llmvec} synthesizes AVX/SIMD intrinsics with bounded verification, and Astra~\cite{wei2025astra} orchestrates multi-agent CUDA kernel optimization from production implementations. VecTrans~\cite{zheng2025vectrans} introduces an iterative source-level vectorization loop guided by compiler feedback, treating existing remarks as fixed inputs. Recent CGO~2026 frameworks focus on correctness assurance: LLM-VeriOpt~\cite{fang2026veriopt} applies verification-guided reinforcement learning via Alive2~\cite{lopes2021alive2}, while CoV~\cite{kwon2026cov} introduces a compiler--runtime cooperative Chain of Verification combining static checks, Alive2, and speculative parallel runtime validation.
+
+Deo, Campanoni, and McMichen~\cite{deo2026remarks} pivoted focus from the agent and verifier to the \emph{signal quality} of the compiler remark interface itself. Table~\ref{tab:related} contrasts our contribution against this literature. To our knowledge, \textsc{PreciseRemarks} is the first automated, read-only LLVM~18 pass plugin implementing and extending~\cite{deo2026remarks}'s structured remarks across dependences, live-out scalars, structural blockers, and lowering-aware cost-model cues while eliminating shortcut confounds.
+
+\begin{table*}[t]
+\centering
+\caption{Comparison of Related LLM-Compiler Optimization Systems and \textsc{PreciseRemarks} (Ours)}
+\label{tab:related}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{System / Paper} & \textbf{Target Level} & \textbf{Remarks Source} & \textbf{In-Compiler Pass} & \textbf{Shortcut Control} & \textbf{Verification Method} \\
+\midrule
+Meta LLM Compiler~\cite{cummins2023llm,cummins2024metallm} & LLVM IR / flags & None / IR tokens & No & N/A & Build + instr.\ count \\
+Grubisi{\'c} et al.~\cite{grubisic2024feedback} & LLVM IR / flags & Compiler errors/IR & No & N/A & Build + instr.\ count \\
+LLM-Vectorizer~\cite{taneja2025llmvec} & C $\rightarrow$ SIMD intrinsics & Execution/verif. & No & N/A & Alive2 / SMT \\
+Astra~\cite{wei2025astra} & CUDA kernels & Profiling + tests & No & N/A & Unit tests + runtime \\
+VecTrans~\cite{zheng2025vectrans} & C source loops & Fixed default remarks & No & Not separated & Diff.\ testing \\
+LLM-VeriOpt~\cite{fang2026veriopt} & IR / C (RL) & Verifier reward & No & N/A & Alive2 \\
+CoV~\cite{kwon2026cov} & C/IR auto-vec. & Fixed compiler & Prototype & N/A & Static + Alive2 + runtime \\
+Deo et al.~\cite{deo2026remarks} & C source loops & \textbf{Hand-written} & No & Not separated & Diff.\ testing \\
+\midrule
+\textbf{\textsc{PreciseRemarks} v3 (Ours)} & \textbf{C source loops} & \textbf{Auto.\ LLVM~18 pass} & \textbf{Yes (read-only)} & \textbf{PURE\_SOURCE} & \textbf{Multi-array diff.\ test} \\
+\bottomrule
+\end{tabular}
+\vspace{-4pt}
+\end{table*}
+
+\subsection{TSVC Benchmark and LLVM Auto-Vectorization}
+TSVC was introduced by Callahan, Dongarra, and Levine~\cite{callahan1988tsvc} to stress Fortran vectorizers across data-dependence, control-flow, and memory-access patterns, and extended to 151 C kernels by Maleki et al.~\cite{maleki2011tsvc} (maintained in modern C as TSVC\_2). Modern LLVM~\cite{lattner2004llvm,llvmvec} features both a Loop Vectorizer and an SLP Vectorizer, including native support for \emph{first-order recurrences} via vector lane shuffles. Consequently, canonical TSVC ``hard'' kernels such as \texttt{s112} and \texttt{s1221} now auto-vectorize out of the box, necessitating rigorous baseline re-verification for every compiler version and target flag.
+
+\section{System Architecture: \texorpdfstring{\textsc{PreciseRemarks} v1$\rightarrow$v3}{PreciseRemarks v1 to v3}}
+Our experimental system supports two independent remark-generation layers feeding an identical single-pass LLM refactoring harness (up to three syntax-only retries via \texttt{clang-18 -fsyntax-only}, strictly matching~\cite{deo2026remarks}):
+\begin{itemize}
+  \item \textbf{Layer~1 (\texttt{src/remark\_generator.py}):} A lightweight external Python pattern matcher that scans canonical \texttt{for}-loops for same-array subscript offsets (\texttt{a[i$\pm$k]}). It classifies dependences heuristically from lexical statement order and emits generic ``use a temporary'' suggestions. It covers 13 of our 46 verified live hard kernels.
+  \item \textbf{Layer~2 (\texttt{compiler/PreciseRemarks.cpp}):} A loadable LLVM~18 new-pass-manager plugin~\cite{llvmnpm} (\texttt{PreciseRemarks.so}) loaded into unmodified \texttt{clang-18 -O3} via \texttt{-fpass-plugin=} and \texttt{-fno-discard-value-names} (retaining C array names in IR) plus \texttt{-g} (retaining exact source line/column debug locations).
+\end{itemize}
+
+The plugin registers via \texttt{PB.registerVectorizerStartEPCallback}, executing immediately before LLVM's Loop Vectorizer inside the standard \texttt{-O3} pipeline. It emits diagnostics through LLVM's \texttt{OptimizationRemarkEmitter} (\texttt{-Rpass-analysis=precise-remarks}) and returns \texttt{PreservedAnalyses::all()}, guaranteeing zero IR modification.
+
+\subsection{Formal Formulation of Stage~1 Dependence Analysis}
+For each innermost loop $L$, \textsc{PreciseRemarks} queries \texttt{LoopAccessInfo} ($LAI$) and \texttt{ScalarEvolution} ($SE$). Each unsafe memory dependence $D \in LAI.\text{getDepChecker()}.\text{getDependences()}$ provides a lexically earlier instruction $I_{\text{src}}$ and a lexically later instruction $I_{\text{dst}}$. Crucially, LLVM reports \emph{lexical} order, not \emph{temporal} order. For a backward loop-carried dependence ($\text{type}(D) \in \{\text{Backward}, \text{BackwardVectorizable}, \text{BackwardVecNoFwd}\}$), the lexically later instruction executes in an \emph{earlier} iteration and feeds the lexically earlier instruction in a \emph{later} iteration. We therefore define temporal order explicitly:
+\begin{equation}
+  (I_{\text{first}}, I_{\text{second}}) =
+  \begin{cases}
+    (I_{\text{dst}}, I_{\text{src}}) & \text{if } D \text{ is backward}, \\
+    (I_{\text{src}}, I_{\text{dst}}) & \text{otherwise.}
+  \end{cases}
+\end{equation}
+Dependence kind follows directly from the write predicates $w(I) \in \{0,1\}$:
+\begin{equation}
+  \text{kind}(D) =
+  \begin{cases}
+    \text{unknown-dir} & \text{direction unproven}, \\
+    \text{WAR (anti)}  & \neg w(I_{\text{first}}) \land w(I_{\text{second}}), \\
+    \text{RAW (flow)}  & w(I_{\text{first}}) \land \neg w(I_{\text{second}}), \\
+    \text{WAW (output)} & w(I_{\text{first}}) \land w(I_{\text{second}}).
+  \end{cases}
+\end{equation}
+Whenever \texttt{ScalarEvolution} proves the pointer difference $SE(p_{\text{src}}) - SE(p_{\text{dst}})$ is a compile-time constant $c$ bytes, element distance is computed as $d = |c| / \text{StoreSize}(T_{\text{elem}})$. Finally, for every RAW dependence, we separate three actionable subcases: (i)~\texttt{ForwardButPreventsForwarding} (\texttt{distributable-raw}, e.g., \texttt{s3251}), which is \emph{not} an irreducible recurrence and can be split into separate vectorizable loops; (ii)~cross-statement RAW ($\text{line}(I_{\text{first}}) \neq \text{line}(I_{\text{second}})$, e.g., \texttt{s1213}, \texttt{s261}); and (iii)~true same-statement self-recurrence (e.g., \texttt{b[i] = b[i-1] + ...} in \texttt{s221}), where a temporary cannot eliminate the cycle.
+
+In addition, Stage~1 computes two auxiliary sets from $L$:
+\begin{itemize}
+  \item \emph{Independent stores} ($\mathcal{S}_{\text{indep}}$): arrays stored in $L$ that do not participate in any blocking dependence (e.g., \texttt{'a'} in \texttt{s221}), explicitly flagged as safe to distribute into a separate vectorizable loop.
+  \item \emph{Read-and-written hazards} ($\mathcal{A}_{\text{rw}}$, added in v3): non-dependence arrays both loaded and stored in $L$ (e.g., \texttt{'b'} in \texttt{s3251}). Splitting without preserving these arrays silently corrupts the consumer loop; v3 explicitly warns the agent to buffer them first.
+\end{itemize}
+
+\subsection{Diagnostic Stages 2--5 and Iterative Evolution \texorpdfstring{(v1$\rightarrow$v3)}{(v1 to v3)}}
+When Stage~1 emits no blocking dependence, Stages~2--5 inspect loop structure and IR semantics (capped at 4 remarks per loop to keep LLM prompts focused):
+\begin{enumerate}
+  \item \textbf{Stage~2 (Structural Blockers):} Identifies \texttt{SwitchInst} dispatch and multiple exiting blocks (non-countable early exits).
+  \item \textbf{Stage~3 (Carried \& Live-Out Scalars):} Scans loop-header \texttt{PHINode}s excluding canonical induction variables ($|\text{step}|=1$) and simple associative reductions. Detects wrap-around array indices (\texttt{im1} in \texttt{s291}), stream-compaction indices (\texttt{j} in \texttt{s123}, \texttt{s341}), carried floats (\texttt{s} in \texttt{s2251}), and pointer-typed wrap-around PHIs (\texttt{s254}, v3). Suppresses Clang-vectorizable 1-store first-order float recurrences (\texttt{s252}) to eliminate false alarms.
+  \item \textbf{Stage~4 (LAA Failure Reports):} Surfaces \texttt{LAI.getReport()} with tailored guidance for non-countable trip counts (\texttt{s482}) and non-affine array bounds (\texttt{s4117}).
+  \item \textbf{Stage~5 (Lowering-Aware Cost-Model \& FP-Order Cues):} Detects conditional stores, multi-block \texttt{if}/\texttt{else}/\texttt{goto}, scalar/pointer \texttt{select} instructions (\texttt{s276}, v3), coupled dual-step store IVs (\texttt{s128}, v3), strides $>2\times$ element size (avoiding false alarms on stride-2 loops \texttt{s111}/\texttt{s127}/\texttt{s1111}), and ordered floating-point accumulations lacking fast-math (\texttt{s453}). Critically, v3 replaces v2's ternary-select suggestion with \emph{multiplicative masking} (\texttt{float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;}).
+\end{enumerate}
+
+Table~\ref{tab:evolution} summarizes the architectural progression from v1 to v3.
+
+\begin{table*}[t]
+\centering
+\caption{Engineering Evolution of \textsc{PreciseRemarks} Across Pass Versions (\texttt{clang-18 -O3})}
+\label{tab:evolution}
+\begin{tabular}{lccp{7.9cm}c}
+\toprule
+\textbf{Version} & \textbf{Cov.\ (46)} & \textbf{FP (21)} & \textbf{Key Architectural Changes} & \textbf{IR Safe} \\
+\midrule
+Pass v1 & 20 (43.5\%) & 0 (0.0\%) & Stage~1 only (\texttt{MemoryDepChecker}); bare array names; generic ``blocked scan/accept scalar'' advice for all RAW dependences; silent on 26/46 live hard loops. & Yes \\
+Pass v2 & 43 (93.5\%) & 1 (4.8\%) & Added Stages~2--5, \texttt{-g} source snippet extraction (\texttt{'a[i+1]'}), \texttt{distributable-raw} class, independent store detection, LAA report routing, ternary-select hint. False alarm on \texttt{s252}; missed \texttt{s128}, \texttt{s254}, \texttt{s276}. & Yes \\
+\textbf{Pass v3} & \textbf{46 (100.0\%)} & \textbf{0 (0.0\%)} & Lowering-aware \emph{multiplicative masking} for \texttt{cost-model-branch}; $\mathcal{A}_{\text{rw}}$ buffer hazard warning on \texttt{distributable-raw}; coupled dual-step IV detector (\texttt{s128}); pointer-PHI wrap-around (\texttt{s254}); pointer-\texttt{select} detector (\texttt{s276}); 1-store recurrence filter (\texttt{s252}). & \textbf{Yes} \\
+\bottomrule
+\end{tabular}
+\vspace{-4pt}
+\end{table*}
+
+\begin{lstlisting}[style=cstyle,caption={Actual remarks emitted by \textsc{PreciseRemarks}~v3 inside unmodified Clang~18.1.8 \texttt{-O3}.}]
+[s221] s221.c:4:18: remark: assumed read-after-write dependence between
+  store 'b[i]' (line 4:18, earlier) and load 'b[i - 1]' (line 4:20,
+  later); distance: 1 element(s); verdict: backward loop-carried;
+  suggestion: true self-recurrence on 'b': a temporary variable will NOT
+  remove it; distribute independent statements; safe to split out: 'a'
+  (line 3:18)
+[s3251] s3251.c:5:22: remark: assumed distributable-raw dependence between
+  store 'a[i+1]' (line 3:20, earlier) and load 'a[i]' (line 5:22, later);
+  distance: 1 element(s); verdict: forward (distributable);
+  IMPORTANT: preserve original values of array(s) both read and
+  overwritten in this loop ('b') by copying into a temporary buffer
+  before updating them; safe to split out: 'b', 'd'
+[s271] s271.c:4:22: remark: assumed cost-model-branch blocker at 'a'
+  (line 4:22); suggestion: Clang often rejects a ternary select
+  ('cond ? x : 0.0f') -- for conditional accumulations ('+='), prefer
+  multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m *
+  expr;') so LLVM emits unconditional fmul/fadd
+[s128] s128.c:8:18: remark: assumed cost-model-stride blocker at 'b[k]'
+  (line 8:18); suggestion: rewrite coupled indices (j, k) explicitly as
+  linear functions of 'i' (e.g. 2*i, 2*i+1) and distribute writes
+\end{lstlisting}
+
+\textbf{Assembly Invariance Verification.} Because the plugin returns \texttt{PreservedAnalyses::all()}, we diffed \texttt{clang-18 -O3 -S} assembly output with and without \texttt{-fpass-plugin=./compiler/PreciseRemarks.so} across \texttt{s1213}, \texttt{s221}, \texttt{s3251}, \texttt{s271}, \texttt{s128}, \texttt{s254}, and \texttt{s276}. All 7 outputs were 100\% byte-identical.
+
+\section{Benchmark Hygiene and Experimental Methodology}
+\subsection{TSVC Extraction and Compiler-Drift Audit}
+Using \texttt{src/extract\_tsvc\_loops.py}, we extracted 78 standalone 1D C kernels from TSVC's \texttt{tsvc\_full.c}, stripping the outer \texttt{nl}-repeat timing wrapper and \texttt{dummy()} anti-DCE call while keeping local declarations and promoting referenced arrays to explicit pointer parameters. Before issuing any LLM API calls, we audited every kernel directly with unmodified Clang~18.1.8 \texttt{-O3} (Table~\ref{tab:funnel} and Fig.~\ref{fig:funnel}).
+
+\begin{table}[t]
+\centering
+\caption{TSVC 1D Kernel Audit Funnel (Clang/LLVM~18.1.8)}
+\label{tab:funnel}
+\begin{tabular}{lrp{3.9cm}}
+\toprule
+\textbf{Category} & \textbf{Count} & \textbf{Example Loops / Cause} \\
+\midrule
+Extracted 1D kernels & 78 & Standalone \texttt{tsvc\_extracted/*.c} \\
+Already vectorized (\texttt{-O3}) & $-21$ & \texttt{s000, s111, s112, s113, s1111, s1221, s252, ...} \\
+Dead-code eliminated (\texttt{-O3}) & $-9$ & \texttt{s311--s316, s3111, s331, s352} (no return/sink) \\
+Missing header & $-1$ & \texttt{s451} (\texttt{sinf}/\texttt{cosf} need \texttt{<math.h>}) \\
+Non-float pointer arg & $-1$ & \texttt{s442} (\texttt{int *indx} signature) \\
+\midrule
+\textbf{Verified live hard set} & \textbf{46} & \texttt{data/loops\_hard46\_v3.json} \\
+\quad\textit{Vectorized by \texttt{-march=native}} & \textit{(14)} & \texttt{s124, s128, s253, s271--s2712, s441, s443} \\
+\bottomrule
+\end{tabular}
+\vspace{-4pt}
+\end{table}
+
+This audit highlights two crucial pitfalls for LLM-compiler benchmarks:
+\begin{enumerate}
+  \item \emph{Dead-code elimination artifacts:} Stripping \texttt{calc\_checksum()} and \texttt{return sum;} causes Clang~\texttt{-O3} to delete all 9 reduction loops completely (emitting 20 lines of empty IR and zero remarks). Retaining them would silently inflate ``unvectorized'' denominators.
+  \item \emph{Compiler capability and target drift:} Twenty-one canonical kernels already vectorize at default \texttt{-O3} (SSE2), and \texttt{-O3 -march=native} alone solves 14 of the remaining 46 (precisely the 14 cost-model loops!). Future studies must re-verify baseline hardness per compiler version and target flag.
+\end{enumerate}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig_pass_evolution.pdf}
+  \caption{TSVC benchmark hygiene funnel and \textsc{PreciseRemarks} coverage across iterations: v1 (43.5\%), v2 (93.5\%, 1/21 false alarm), and v3 (100.0\%, 0/21 false alarms).}
+  \label{fig:funnel}
+\end{figure}
+
+\subsection{Agentic Workflow and Confound Controls}
+Our harness (\texttt{src/run\_experiment.py}, \texttt{src/agent\_harness.py}) mirrors~\cite{deo2026remarks}'s single-pass evaluation with up to three syntax-only retries (\texttt{clang-18 -c -O3 -fsyntax-only}). The \texttt{SYSTEM\_PROMPT} instructs the agent to refactor the loop for auto-vectorization while strictly preserving semantics and keeping the function signature unchanged, and remained \emph{byte-identical} across every condition, pass version, and model.
+
+We eliminated four confounders discovered in our earlier v1 pilot:
+\begin{enumerate}
+  \item \textbf{Single-model pinning (\texttt{--strict-model}):} Our initial multi-model run mixed six fallback models spanning 27.3\% to 87.5\% accuracy. All v2/v3 experiments pin 100\% of calls to a single model, rotating exclusively across 18 API keys loaded from \texttt{.env} (zero hardcoded keys remain in the repository).
+  \item \textbf{Temperature-safe artifact storage:} Generated files include temperature (\texttt{\_T\{temp\}\_\{trial\}.c}) so multi-temperature sweeps never overwrite earlier trials.
+  \item \textbf{Multi-array differential testing:} Matching~\cite{deo2026remarks} (footnote~1), we check equivalence on deterministic inputs (\texttt{LEN=1000}, relative tolerance $10^{-3}$, 20\,s timeout) rather than formal Alive2~\cite{lopes2021alive2} proofs. Crucially, we upgraded \texttt{diff\_test.py} to verify \emph{all} float array parameters rather than only \texttt{arrays[0]}, catching silent corruption of secondary output arrays such as \texttt{b} in \texttt{s1213}, \texttt{s221}, and \texttt{s3251}.
+  \item \textbf{Shortcut-free scoring:} We record whether each generated file contains \texttt{restrict}/\texttt{\_\_restrict} (which silently alters pointer-aliasing contracts) or \texttt{\#pragma} directives, reporting:
+  \begin{itemize}
+    \item \textsc{COARSE}: compiled $\land$ vectorized $\land$ semantically equivalent.
+    \item \textsc{NO\_RESTRICT}: \textsc{COARSE} without added \texttt{restrict}/\texttt{\_\_restrict}.
+    \item \textsc{PURE\_SOURCE}: \textsc{NO\_RESTRICT} without any \texttt{\#pragma} directive.
+    \item \textsc{SEM\_ERR}: compiled outputs whose differential test returned \texttt{False}.
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Experiment Suite (2,601 Complete Trials)}
+We executed two controlled single-model suites in WSL (Ubuntu, \texttt{clang-18} 18.1.8, 5 parallel workers, 5\,s inter-task delay; retrying transient HTTP~503 errors until 0 API failures remained):
+\begin{itemize}
+  \item \textbf{Primary (\texttt{gemini-3.5-flash-lite}):} All 46 loops $\times$ $T\in\{0.2, 0.8, 1.2\}$ $\times$ 3 trials = 414 trials/condition for \texttt{no\_remarks}, \texttt{vague\_remarks} (Clang default \texttt{-Rpass-missed}/\texttt{-Rpass-analysis}), \textsc{Pass~v2}, and \textsc{Pass~v3} (1,656 trials), plus \texttt{precise\_remarks} (Layer~1 Python regex) on its 13 covered loops (117 trials).
+  \item \textbf{Unseen Generalization (\texttt{gemini-3.1-flash-lite}):} All 46 loops $\times$ $T\in\{0.2, 0.8\}$ $\times$ 3 trials = \textbf{828 complete trials} ($n=276$/condition, 0 API failures; 17 runtime crashes from invalid LLM code such as misaligned \texttt{\_\_builtin\_assume\_aligned(a+1,16)} on \texttt{s243}/\texttt{s241} and out-of-bounds indexing on \texttt{s123} are honestly counted as failures).
+\end{itemize}
+\emph{Methodological disclosure:} \textsc{Pass~v3}'s wording refinements were motivated by inspecting \textsc{Pass~v2} failure modes on \texttt{gemini-3.5-flash-lite}. The \texttt{gemini-3.1-flash-lite} suite therefore acts as the strict \emph{out-of-model} generalization check with \textsc{Pass~v3} frozen. Statistical significance uses two-sided Fisher exact tests.
+
+\section{Experimental Results}
+\subsection{Global Performance and the \texttt{\#pragma} Shortcut Confound}
+Table~\ref{tab:main} and Fig.~\ref{fig:main} summarize all 2,601 complete trials. Three headline findings stand out.
+
+\begin{table*}[t]
+\centering
+\caption{Global Results on 46 Verified Live Hard TSVC Loops Across Two Single-Model Evaluations (Zero API Failures)}
+\label{tab:main}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+\textbf{Model} & \textbf{Condition} & \textbf{$n$} & \textbf{COARSE} & \textbf{NO\_RESTRICT} & \textbf{PURE\_SOURCE} & \textbf{SEM\_ERR} & \textbf{restr\%} & \textbf{prag\%} & \textbf{API Fail} \\
+\midrule
+\multirow{4}{*}{\shortstack[l]{\texttt{gemini-3.5-}\\\texttt{flash-lite}\\(primary)}}
+ & No Remarks          & 414 & 150 (36.2\%) & 150 (36.2\%) & 148 (35.7\%) & 97 (23.4\%) & 1.7\% &  1.2\% & 0 \\
+ & Vague (Clang)       & 414 & 138 (33.3\%) & 138 (33.3\%) &  84 (20.3\%) & \textbf{81 (19.6\%)} & 1.4\% & 15.2\% & 0 \\
+ & Pass v2 (93.5\%)    & 414 & 149 (36.0\%) & 149 (36.0\%) & 144 (34.8\%) & \textbf{81 (19.6\%)} & 0.5\% & 1.9\% & 0 \\
+ & \textbf{Pass v3 (100\%)} & 414 & \textbf{187 (45.2\%)} & \textbf{187 (45.2\%)} & \textbf{186 (44.9\%)} & 87 (21.0\%) & \textbf{0.2\%} & \textbf{0.5\%} & 0 \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{\texttt{gemini-3.1-}\\\texttt{flash-lite}\\(unseen)}}
+ & No Remarks          & 276 & 107 (38.8\%) & 107 (38.8\%) &  90 (32.6\%) & 67 (24.3\%) & 0.7\% &  6.2\% & 0 \\
+ & Vague (Clang)       & 276 & 106 (38.4\%) & 106 (38.4\%) &  82 (29.7\%) & 72 (26.1\%) & 0.4\% &  9.8\% & 0 \\
+ & \textbf{Pass v3 (100\%)} & 276 & \textbf{135 (48.9\%)} & \textbf{135 (48.9\%)} & \textbf{126 (45.7\%)} & \textbf{66 (23.9\%)} & \textbf{0.0\%} & \textbf{3.6\%} & 0 \\
+\bottomrule
+\end{tabular}
+\vspace{-4pt}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig_main_two_models.pdf}
+  \caption{Global verified vectorization rates across both single-model evaluations on 46 verified live hard TSVC kernels. \textsc{PreciseRemarks}~v3 significantly outperforms both \texttt{no\_remarks} and \texttt{vague\_remarks} on \emph{both} models and \emph{both} \textsc{COARSE} and \textsc{PURE\_SOURCE} metrics.}
+  \label{fig:main}
+\end{figure*}
+
+First, \textbf{naive \textsc{COARSE} metrics conceal an 8--30$\times$ \texttt{\#pragma} confound}. Clang's default remark literally instructs \emph{``Use \texttt{\#pragma clang loop distribute(enable)}''}; on \texttt{gemini-3.5-flash-lite}, 15.2\% of \texttt{vague\_remarks} outputs rely on \texttt{\#pragma} hints versus 1.9\% in \textsc{Pass~v2} and 0.5\% in \textsc{Pass~v3}. Under \textsc{PURE\_SOURCE}, \texttt{vague\_remarks} collapses to \textbf{20.3\%}---significantly \emph{worse} than no remarks (35.7\%, $p=1.0\times 10^{-6}$).
+
+Second, on \texttt{gemini-3.5-flash-lite}, \textsc{Pass~v3} reaches \textbf{44.9\%} \textsc{PURE\_SOURCE} (\textbf{45.2\%} \textsc{COARSE}), beating \texttt{no\_remarks} by +9.2\,pp ($p=0.0087$), \texttt{vague\_remarks} by \textbf{2.21$\times$} ($p<10^{-13}$), and \textsc{Pass~v2} by +10.1\,pp ($p=0.0036$), while reducing unsafe \texttt{restrict} usage to 0.2\% (1/414).
+
+Third, \textbf{on the unseen weaker model (\texttt{gemini-3.1-flash-lite}), the relative gain over \texttt{no\_remarks} grows even larger}: \textsc{Pass~v3} achieves \textbf{45.7\%} \textsc{PURE\_SOURCE} (\textbf{48.9\%} \textsc{COARSE}) with \textbf{0.0\% \texttt{restrict}}, beating \texttt{no\_remarks} by \textbf{+13.1\,pp} ($p_{\text{PURE}}=0.0022$, $p_{\text{COARSE}}=0.0205$) and \texttt{vague\_remarks} by \textbf{+16.0\,pp} ($p_{\text{PURE}}=0.00015$, $p_{\text{COARSE}}=0.0162$).
+
+\subsection{Temperature Sensitivity}
+Table~\ref{tab:temps} breaks down \textsc{COARSE} / \textsc{PURE\_SOURCE} by sampling temperature. On \texttt{gemini-3.5-flash-lite}, \textsc{Pass~v3} achieves its highest rate at the \emph{lowest} temperature $T=0.2$ (\textbf{47.1\%} / \textbf{47.1\%}, +13.0\,pp over \texttt{no\_remarks} and +26.8\,pp over \texttt{vague\_remarks}). This directly corroborates Deo et al.'s hypothesis~\cite{deo2026remarks}: precise, prescriptive compiler feedback removes the stochastic ``creativity burden,'' enabling reliable deterministic reasoning at low temperature. On \texttt{gemini-3.1-flash-lite}, \textsc{Pass~v3} leads strongly at both $T=0.2$ (\textbf{44.9\%}) and $T=0.8$ (\textbf{46.4\%}).
+
+\begin{table}[t]
+\centering
+\caption{Temperature Breakdown (\textsc{COARSE} / \textsc{PURE\_SOURCE})}
+\label{tab:temps}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model / Condition} & \textbf{$T=0.2$} & \textbf{$T=0.8$} & \textbf{$T=1.2$} \\
+\midrule
+3.5-lite / None     & 34.8\% / 34.1\% & 39.1\% / 38.4\% & 34.8\% / 34.8\% \\
+3.5-lite / Vague    & 33.3\% / 20.3\% & 32.6\% / 19.6\% & 34.1\% / 21.0\% \\
+3.5-lite / Pass v2  & 37.0\% / 35.5\% & 38.4\% / 37.0\% & 32.6\% / 31.9\% \\
+\textbf{3.5-lite / Pass v3} & \textbf{47.1\% / 47.1\%} & \textbf{43.5\% / 42.8\%} & \textbf{44.9\% / 44.9\%} \\
+\midrule
+3.1-lite / None     & 37.0\% / 31.2\% & 40.6\% / 34.1\% & -- \\
+3.1-lite / Vague    & 39.1\% / 30.4\% & 37.7\% / 29.0\% & -- \\
+\textbf{3.1-lite / Pass v3} & \textbf{47.8\% / 44.9\%} & \textbf{50.0\% / 46.4\%} & -- \\
+\bottomrule
+\end{tabular}
+\vspace{-4pt}
+\end{table}
+
+\subsection{Blocker-Level Breakdown (Analogue of~\cite{deo2026remarks} Table~2)}
+Table~\ref{tab:blockers} and Fig.~\ref{fig:blockers} disaggregate \textsc{PURE\_SOURCE} success across all 10 blocker classes detected by \textsc{PreciseRemarks}~v3. Remark utility is highly non-uniform:
+\begin{itemize}
+  \item \textbf{\texttt{cost-model-branch} ($L=13$):} \textsc{Pass~v3} dominates with \textbf{81.2\%} (+25.6\,pp vs.\ none, +53.0\,pp vs.\ vague) on \texttt{3.5-lite} and \textbf{87.2\%} (+34.6\,pp vs.\ none, +43.6\,pp vs.\ vague) on unseen \texttt{3.1-lite}.
+  \item \textbf{\texttt{cost-model-stride} ($L=1$, \texttt{s128}):} \textsc{Pass~v3} swings unseen \texttt{3.1-lite} from \textbf{0.0\% $\rightarrow$ 100.0\%} (+100\,pp).
+  \item \textbf{\texttt{distributable-raw} ($L=1$, \texttt{s3251}):} Adding the $\mathcal{A}_{\text{rw}}$ buffer hazard lifts \texttt{3.5-lite} from 11.1\% (v2) to \textbf{88.9\%} (+22.2\,pp vs.\ none, +88.9\,pp vs.\ vague).
+  \item \textbf{\texttt{fp-reorder} ($L=2$):} \textbf{50.0\%} vs.\ 22.2\% (none) and 0.0\% (vague) on \texttt{3.5-lite} (\texttt{s453}: 9/9).
+  \item \textbf{\texttt{write-after-read} ($L=6$):} \textsc{Pass~v2} hit \textbf{42.6\%} (vs.\ 24.1\% none, 14.8\% vague, $p=0.0026$) with a monotonic temperature curve (+33.3/+16.7/+5.6\,pp at $T=0.2/0.8/1.2$), closely matching~\cite{deo2026remarks}. \textsc{Pass~v3} achieves 31.5\% (+7.4\,pp vs.\ none, +16.7\,pp vs.\ vague) on \texttt{3.5-lite} and 13.9\% (+11.1\,pp vs.\ vague) on \texttt{3.1-lite}.
+  \item \textbf{Hard irreducible classes:} \texttt{unknown-direction} ($L=4$), \texttt{array-bounds} ($L=1$, \texttt{s4117}), and most \texttt{read-after-write} self-recurrences ($L=9$) remain near 0--22\% across all conditions, underscoring that dependence diagnosis alone cannot solve every sequential algorithm.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{\textsc{PURE\_SOURCE} Success Rate by \textsc{PreciseRemarks}~v3 Blocker Category Across Both Models}
+\label{tab:blockers}
+\begin{tabular}{lrccccccc}
+\toprule
+ & & \multicolumn{4}{c}{\textbf{\texttt{gemini-3.5-flash-lite} ($n=9L$)}} & \multicolumn{3}{c}{\textbf{\texttt{gemini-3.1-flash-lite} ($n=6L$)}} \\
+\cmidrule(lr){3-6} \cmidrule(lr){7-9}
+\textbf{Blocker Kind} & \textbf{$L$} & \textbf{None} & \textbf{Vague} & \textbf{Pass v2} & \textbf{Pass v3} & \textbf{None} & \textbf{Vague} & \textbf{Pass v3} \\
+\midrule
+\texttt{cost-model-branch} & 13 & 55.6\% & 28.2\% & 50.4\% & \textbf{81.2\%} & 52.6\% & 43.6\% & \textbf{87.2\%} \\
+\texttt{cost-model-stride} & 1 & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & \textbf{100.0\%} \\
+\texttt{distributable-raw} & 1 & 66.7\% & 0.0\% & 11.1\% & \textbf{88.9\%} & 83.3\% & 83.3\% & 83.3\% \\
+\texttt{early-exit} & 1 & 100.0\% & 88.9\% & 100.0\% & 100.0\% & 100.0\% & 83.3\% & 100.0\% \\
+\texttt{fp-reorder} & 2 & 22.2\% & 0.0\% & \textbf{50.0\%} & \textbf{50.0\%} & 50.0\% & 66.7\% & 50.0\% \\
+\texttt{live-out-scalar} & 8 & 51.4\% & 36.1\% & 43.1\% & 50.0\% & 31.2\% & 41.7\% & 37.5\% \\
+\texttt{read-after-write} & 9 & 16.0\% & 11.1\% & 14.8\% & 14.8\% & 22.2\% & 16.7\% & 22.2\% \\
+\texttt{unknown-direction} & 4 & 2.8\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% \\
+\texttt{write-after-read} & 6 & 24.1\% & 14.8\% & \textbf{42.6\%} & 31.5\% & 13.9\% & 2.8\% & 13.9\% \\
+\texttt{array-bounds} & 1 & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% \\
+\bottomrule
+\end{tabular}
+\vspace{-4pt}
+\end{table*}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig_blocker_deltas_v3.pdf}
+  \caption{Blocker-level \textsc{PURE\_SOURCE} delta of \textsc{PreciseRemarks}~v3 vs.\ \texttt{no\_remarks} across both models. Categories with $L=1$--$2$ should be interpreted as case evidence.}
+  \label{fig:blockers}
+\end{figure}
+
+\subsection{Layer~1 (Source Regex) vs.\ Layer~2 (LLVM IR Pass)}
+Table~\ref{tab:l1l2} and Fig.~\ref{fig:l1l2} compare Layer~1 and Layer~2 on the exact 13 recurrence loops covered by \texttt{remark\_generator.py} ($n=117$/condition, \texttt{gemini-3.5-flash-lite}). Both automated layers roughly double Clang's vague remarks on \textsc{PURE\_SOURCE}. However, Layer~2 \emph{dramatically} improves semantic safety: because Layer~1 relies on lexical order and issues generic ``use a temporary'' advice even for true self-recurrences, it exhibits a \textbf{61.5\%} semantic-error rate---nearly indistinguishable from \texttt{no\_remarks} (64.1\%). By contrast, Layer~2 uses LLVM's true IR dependence graph to separate false anti-dependences from irreducible cycles, slashing \textsc{SEM\_ERR} to \textbf{40.2\%} (v2, $p=0.0016$ vs.\ L1; $p=0.00039$ vs.\ none) and \textbf{44.4\%} (v3, highest \textsc{PURE\_SOURCE} at \textbf{29.9\%}).
+
+\begin{table}[t]
+\centering
+\caption{Layer~1 vs.\ Layer~2 on 13 Shared Recurrence Loops ($n=117$)}
+\label{tab:l1l2}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Condition} & \textbf{PURE\_SRC} & \textbf{SEM\_ERR} & \textbf{$p$ (SEM vs.\ v2)} \\
+\midrule
+No Remarks             & 28 (23.9\%) & 75 (64.1\%) & 0.00039 \\
+Vague (Clang default)  & 17 (14.5\%) & 60 (51.3\%) & 0.11510 \\
+Layer~1 (Python regex) & 34 (29.1\%) & 72 (61.5\%) & 0.00164 \\
+Layer~2 (LLVM Pass v2) & 33 (28.2\%) & \textbf{47 (40.2\%)} & --- \\
+\textbf{Layer~2 (LLVM Pass v3)} & \textbf{35 (29.9\%)} & 52 (44.4\%) & 0.596 \\
+\bottomrule
+\end{tabular}
+\vspace{-4pt}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig_layer1_vs_layer2_v3.pdf}
+  \caption{Layer~1 (source regex) vs.\ Layer~2 (LLVM~18 pass v2/v3) on the 13 shared recurrence loops ($n=117$/condition, \texttt{gemini-3.5-flash-lite}).}
+  \label{fig:l1l2}
+\end{figure}
+
+\subsection{Summary of Statistical Hypothesis Tests}
+Table~\ref{tab:fisher} consolidates the key two-sided Fisher exact tests across all experimental comparisons.
+
+\begin{table}[t]
+\centering
+\caption{Exact Two-Sided Fisher Tests on Key Comparisons}
+\label{tab:fisher}
+\begin{tabular}{llrr}
+\toprule
+\textbf{Scope / Metric} & \textbf{Comparison} & \textbf{Ratio / $\Delta$} & \textbf{$p$-value} \\
+\midrule
+3.5-lite, \textsc{PURE} & Pass v3 vs.\ Vague & +24.6\,pp (2.21$\times$) & $<10^{-13}$ \\
+3.5-lite, \textsc{PURE} & Pass v3 vs.\ Pass v2 & +10.1\,pp & 0.0036 \\
+3.5-lite, \textsc{PURE} & Pass v3 vs.\ None & +9.2\,pp & 0.0087 \\
+3.5-lite, \textsc{PURE} & Vague vs.\ None & $-15.4$\,pp & $1.0\times 10^{-6}$ \\
+3.1-lite, \textsc{PURE} & Pass v3 vs.\ Vague & +16.0\,pp (1.54$\times$) & 0.00015 \\
+3.1-lite, \textsc{PURE} & Pass v3 vs.\ None & +13.1\,pp (1.40$\times$) & 0.0022 \\
+3.1-lite, \textsc{COARSE} & Pass v3 vs.\ Vague & +10.5\,pp & 0.0162 \\
+3.1-lite, \textsc{COARSE} & Pass v3 vs.\ None & +10.1\,pp & 0.0205 \\
+WAR ($L=6$), \textsc{PURE} & Pass v2 vs.\ Vague & +27.8\,pp (2.88$\times$) & 0.0026 \\
+13-loop, \textsc{SEM\_ERR} & Pass v2 vs.\ None & $-23.9$\,pp & 0.00039 \\
+13-loop, \textsc{SEM\_ERR} & Pass v2 vs.\ Layer~1 & $-21.3$\,pp & 0.00164 \\
+\bottomrule
+\end{tabular}
+\vspace{-4pt}
+\end{table}
+
+\section{Qualitative Case Studies and Error Analysis}
+\subsection{Lowering-Aware Transformations (Verified \textsc{PURE\_SOURCE})}
+Listing~2 illustrates four exact verified rewrites generated under \textsc{PreciseRemarks}~v3, each directly enacting the pass's IR-level prescription:
+\begin{itemize}
+  \item \textbf{\texttt{s271} (\texttt{3.5-lite}: 0/9 v2 $\rightarrow$ 9/9 v3):} Multiplicative masking eliminates Clang's rejected \texttt{select} instruction.
+  \item \textbf{\texttt{s253} (\texttt{3.1-lite}: 0/6 none/vague $\rightarrow$ 6/6 v3):} Converts both conditional updates into branchless masked arithmetic.
+  \item \textbf{\texttt{s128} (\texttt{3.1-lite}: 0/6 none/vague $\rightarrow$ 6/6 v3):} Replaces coupled induction variables \texttt{j}, \texttt{k} with \texttt{k = 2*i} and distributes into two vectorizable loops.
+  \item \textbf{\texttt{s3251} (\texttt{3.5-lite}: 1/9 v2 $\rightarrow$ 8/9 v3):} Buffers \texttt{b\_old} before overwriting \texttt{b}, then safely distributes updates to \texttt{a}, \texttt{b}, and \texttt{d}.
+\end{itemize}
+Additionally, \textbf{\texttt{s443}} (structured \texttt{goto L20/L30} branch) jumped from \textbf{0/30} across all baselines and \textsc{Pass~v2} to \textbf{15/15 (100.0\%)} with \textsc{Pass~v3} across \emph{both} models!
+
+\begin{lstlisting}[style=cstyle,caption={Verified \textsc{PURE\_SOURCE} rewrites generated under \textsc{PreciseRemarks}~v3.}]
+// s271 (3.5-lite: 0/9 v2 -> 9/9 v3) -- multiplicative masking
+for (int i = 0; i < LEN; i++) {
+    float m = (b[i] > (float)0.) ? (float)1. : (float)0.;
+    a[i] += m * (b[i] * c[i]);
+}
+// s253 (unseen 3.1-lite: 0/6 none/vague -> 6/6 v3)
+for (int i = 0; i < LEN; i++) {
+    float cond = (a[i] > b[i]) ? 1.0f : 0.0f;
+    float s = a[i] - b[i] * d[i];
+    c[i] += cond * s;
+    a[i] = (cond * s) + ((1.0f - cond) * a[i]);
+}
+// s128 (unseen 3.1-lite: 0/6 none/vague -> 6/6 v3) -- linearize k=2*i
+for (int i = 0; i < LEN/2; i++) { int k = 2*i; a[i] = b[k] - d[i]; }
+for (int i = 0; i < LEN/2; i++) { int k = 2*i; b[k] = a[i] + c[k]; }
+// s3251 (3.5-lite: 1/9 v2 -> 8/9 v3) -- buffer b_old, distribute
+float *b_old = __builtin_alloca((LEN - 1) * sizeof(float));
+for (int i = 0; i < LEN - 1; i++) b_old[i] = b[i];
+for (int i = 0; i < LEN - 1; i++) a[i+1] = b_old[i] + c[i];
+for (int i = 0; i < LEN - 1; i++) b[i] = c[i] * e[i];
+for (int i = 0; i < LEN - 1; i++) d[i] = a[i] * e[i];
+\end{lstlisting}
+
+\subsection{Analysis of Real Runtime Crashes in \texttt{gemini-3.1-flash-lite}}
+Seventeen of the 828 complete \texttt{gemini-3.1-flash-lite} trials compiled and even reported ``vectorized,'' yet crashed with \texttt{SIGSEGV} during differential testing (13 on \texttt{s243}, 3 on \texttt{s241}, 1 on \texttt{s123}). Listing~3 shows both root causes: (i)~hallucinated \texttt{\_\_builtin\_assume\_aligned(a+1, 16)} on a 4-byte-aligned pointer, causing Clang to emit aligned SSE loads that fault at runtime; and (ii)~an off-by-one stride error (\texttt{2*i + offsets[i]}) overflowing buffer \texttt{a}. All 17 crashes are retained honestly as failures in Table~\ref{tab:main}--Table~\ref{tab:appendix}, illustrating why runtime/formal verification is indispensable when deploying LLM-refactored code.
+
+\begin{lstlisting}[style=cstyle,caption={Real \texttt{SIGSEGV}-causing bugs emitted by \texttt{gemini-3.1-flash-lite} (counted as failures).}]
+// s243 -- misaligned pointer assertion -> aligned SSE load SIGSEGV
+float *a_next = (float *)__builtin_assume_aligned(a + 1, 16);
+// s123 -- overflow (should be idx = i + offsets[i]) -> heap/stack fault
+int idx = 2 * i + offsets[i];
+a[idx] = b[i] + d[i] * e[i];
+\end{lstlisting}
+
+\section{Complete 46-Loop Empirical Appendix}
+Fig.~\ref{fig:heatmap} and Table~\ref{tab:appendix} report exact \textsc{PURE\_SOURCE} success counts for every single one of the 46 verified live hard TSVC kernels across both models and all conditions, together with its \textsc{PreciseRemarks}~v3 blocker classification and \texttt{-O3 -march=native} status.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\columnwidth]{fig_heatmap_v3.pdf}
+  \caption{Per-loop \textsc{PURE\_SOURCE} success heatmap across all 46 verified live hard TSVC kernels and both evaluated LLM models.}
+  \label{fig:heatmap}
+\end{figure}
+
+\begin{table*}[t]
+\centering
+\caption{Complete Per-Loop \textsc{PURE\_SOURCE} Success Counts Across All 46 Verified Live Hard TSVC Kernels (\texttt{Nat}: vectorizes under \texttt{-O3 -march=native})}
+\label{tab:appendix}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llc|cccc|ccc}
+\toprule
+ & & & \multicolumn{4}{c|}{\textbf{\texttt{gemini-3.5-flash-lite} (out of 9)}} & \multicolumn{3}{c}{\textbf{\texttt{gemini-3.1-flash-lite} (out of 6)}} \\
+\textbf{Loop} & \textbf{Blocker} & \textbf{Nat} & \textbf{None} & \textbf{Vague} & \textbf{Pass v2} & \textbf{Pass v3} & \textbf{None} & \textbf{Vague} & \textbf{Pass v3} \\
+\midrule
+\texttt{s1113} & unk-dir & -- & 0/9 & 0/9 & 0/9 & 0/9 & 0/6 & 0/6 & 0/6 \\
+\texttt{s116} & WAR & -- & 1/9 & 0/9 & 1/9 & 0/9 & 0/6 & 0/6 & 0/6 \\
+\texttt{s1161} & unk-dir & -- & 1/9 & 0/9 & 0/9 & 0/9 & 0/6 & 0/6 & 0/6 \\
+\texttt{s1213} & RAW & -- & 0/9 & 0/9 & 0/9 & 0/9 & 0/6 & 0/6 & 0/6 \\
+\texttt{s123} & live-out & -- & 0/9 & 0/9 & 0/9 & 0/9 & 2/6 & 0/6 & 0/6 \\
+\texttt{s124} & branch & Y & 0/9 & 0/9 & 2/9 & 3/9 & 0/6 & 0/6 & \textbf{5/6} \\
+\texttt{s1244} & WAR & -- & 0/9 & 0/9 & 0/9 & 0/9 & 0/6 & 0/6 & 0/6 \\
+\texttt{s1279} & branch & Y & 1/9 & 0/9 & 0/9 & 0/9 & 0/6 & 5/6 & 0/6 \\
+\texttt{s128} & stride & Y & 0/9 & 0/9 & 0/9 & 0/9 & 0/6 & 0/6 & \textbf{6/6} \\
+\texttt{s161} & unk-dir & -- & 0/9 & 0/9 & 0/9 & 0/9 & 0/6 & 0/6 & 0/6 \\
+\texttt{s211} & RAW & -- & 2/9 & 0/9 & 0/9 & 0/9 & 2/6 & 0/6 & 0/6 \\
+\texttt{s212} & WAR & -- & 7/9 & 1/9 & 5/9 & 3/9 & 1/6 & 0/6 & 1/6 \\
+\texttt{s221} & RAW & -- & 9/9 & 9/9 & 9/9 & 9/9 & 6/6 & 6/6 & 6/6 \\
+\texttt{s222} & RAW & -- & 0/9 & 0/9 & 0/9 & 0/9 & 0/6 & 0/6 & 0/6 \\
+\texttt{s2251} & live-out & -- & 3/9 & 0/9 & 0/9 & 0/9 & 3/6 & 6/6 & 0/6 \\
+\texttt{s241} & WAR & -- & 1/9 & 0/9 & \textbf{6/9} & 5/9 & 1/6 & 0/6 & 1/6 \\
+\texttt{s243} & WAR & -- & 3/9 & 7/9 & \textbf{9/9} & 7/9 & 2/6 & 0/6 & 2/6 \\
+\texttt{s244} & WAR & -- & 1/9 & 0/9 & 2/9 & 2/9 & 1/6 & 1/6 & 1/6 \\
+\texttt{s253} & branch & Y & 1/9 & 0/9 & 8/9 & \textbf{9/9} & 0/6 & 0/6 & \textbf{6/6} \\
+\texttt{s254} & live-out & -- & 9/9 & 4/9 & 9/9 & 9/9 & 1/6 & 4/6 & 3/6 \\
+\texttt{s255} & live-out & -- & 8/9 & 3/9 & 7/9 & \textbf{9/9} & 1/6 & 2/6 & \textbf{4/6} \\
+\texttt{s261} & RAW & -- & 2/9 & 0/9 & 0/9 & 0/9 & 2/6 & 0/6 & \textbf{3/6} \\
+\texttt{s271} & branch & Y & 9/9 & 0/9 & 0/9 & \textbf{9/9} & 6/6 & 1/6 & 6/6 \\
+\texttt{s2711} & branch & Y & 9/9 & 0/9 & 0/9 & \textbf{9/9} & 6/6 & 5/6 & 6/6 \\
+\texttt{s2712} & branch & Y & 9/9 & 0/9 & 8/9 & \textbf{9/9} & 3/6 & 1/6 & \textbf{6/6} \\
+\texttt{s273} & branch & Y & 0/9 & 0/9 & 9/9 & \textbf{9/9} & 3/6 & 6/6 & 6/6 \\
+\texttt{s274} & branch & Y & 2/9 & 7/9 & 4/9 & 6/9 & 2/6 & 0/6 & \textbf{5/6} \\
+\texttt{s276} & branch & Y & 9/9 & 2/9 & 9/9 & 9/9 & 6/6 & 5/6 & 6/6 \\
+\texttt{s277} & RAW & -- & 0/9 & 0/9 & 1/9 & 1/9 & 0/6 & 0/6 & 0/6 \\
+\texttt{s278} & branch & Y & 7/9 & 6/9 & 8/9 & 5/9 & 6/6 & 1/6 & 5/6 \\
+\texttt{s279} & branch & Y & 9/9 & 9/9 & 9/9 & 9/9 & 6/6 & 6/6 & 5/6 \\
+\texttt{s281} & unk-dir & -- & 0/9 & 0/9 & 0/9 & 0/9 & 0/6 & 0/6 & 0/6 \\
+\texttt{s291} & live-out & -- & 9/9 & 9/9 & 7/9 & 9/9 & 1/6 & 2/6 & \textbf{3/6} \\
+\texttt{s292} & live-out & -- & 7/9 & 9/9 & 8/9 & \textbf{9/9} & 4/6 & 2/6 & \textbf{5/6} \\
+\texttt{s3112} & fp-reord & -- & 0/9 & 0/9 & 0/9 & 0/9 & 0/6 & 2/6 & 0/6 \\
+\texttt{s321} & RAW & -- & 0/9 & 0/9 & 0/9 & 0/9 & 0/6 & 0/6 & 0/6 \\
+\texttt{s322} & RAW & -- & 0/9 & 0/9 & 0/9 & 0/9 & 0/6 & 0/6 & 0/6 \\
+\texttt{s323} & RAW & -- & 0/9 & 0/9 & 2/9 & 2/9 & 2/6 & 3/6 & 3/6 \\
+\texttt{s3251} & dist-RAW & -- & 6/9 & 0/9 & 1/9 & \textbf{8/9} & 5/6 & 5/6 & 5/6 \\
+\texttt{s341} & live-out & -- & 0/9 & 0/9 & 0/9 & 0/9 & 3/6 & 4/6 & 3/6 \\
+\texttt{s342} & live-out & -- & 1/9 & 1/9 & 0/9 & 0/9 & 0/6 & 0/6 & 0/6 \\
+\texttt{s4117} & bounds & -- & 0/9 & 0/9 & 0/9 & 0/9 & 0/6 & 0/6 & 0/6 \\
+\texttt{s441} & branch & Y & 9/9 & 9/9 & 2/9 & \textbf{9/9} & 3/6 & 4/6 & \textbf{6/6} \\
+\texttt{s443} & branch & Y & 0/9 & 0/9 & 0/9 & \textbf{9/9} & 0/6 & 0/6 & \textbf{6/6} \\
+\texttt{s453} & fp-reord & -- & 4/9 & 0/9 & 9/9 & \textbf{9/9} & 6/6 & 6/6 & 6/6 \\
+\texttt{s482} & early-exit & -- & 9/9 & 8/9 & 9/9 & 9/9 & 6/6 & 5/6 & 6/6 \\
+\bottomrule
+\end{tabular}
+\vspace{-4pt}
+\end{table*}
+
+\section{Discussion, Limitations, and Reproducibility}
+\subsection{Implications for Compiler--Agent Co-Design}
+Our findings refine Deo et al.'s thesis~\cite{deo2026remarks} into three practical design principles for AI-ready compiler interfaces:
+\begin{enumerate}
+  \item \textbf{Expose IR ground truth, not lexical guesses:} True temporal dependence order and cycle classification reduced semantic bugs by 28--35\% compared to regex matching.
+  \item \textbf{Calibrate prescriptions to lowering and cost models:} As \texttt{s271}/\texttt{s2711}/\texttt{s443} prove, a C-level suggestion that sounds right (ternary \texttt{select}) can actively hurt under LLVM's lowering, whereas IR-aware guidance (multiplicative masking) turns 0\% into 100\%.
+  \item \textbf{Evaluate without shortcut confounds:} Default compiler remarks that suggest \texttt{\#pragma} hints mask poor refactoring quality; future benchmarks should report \textsc{PURE\_SOURCE} alongside \textsc{COARSE}.
+\end{enumerate}
+
+\subsection{Limitations and Threats to Validity}
+To support rigorous evaluation, we state five explicit limitations:
+\begin{enumerate}
+  \item \textbf{Single compiler:} Experiments target Clang/LLVM~18.1.8 (no Intel \texttt{icx} comparison, unlike~\cite{deo2026remarks}).
+  \item \textbf{Model family and trial count:} We evaluate two commercial Flash-lite tiers (\texttt{3.5} and \texttt{3.1}) with 3 trials/temperature rather than Qwen2.5-Coder~(7B) at 100 trials/loop.
+  \item \textbf{Iterative pass tuning:} \textsc{Pass~v3} addresses failure modes observed in v2 on \texttt{gemini-3.5-flash-lite}. Our unseen \texttt{gemini-3.1-flash-lite} suite demonstrates strong out-of-model transfer, though testing on non-TSVC real-world codebases remains necessary.
+  \item \textbf{Differential testing vs.\ formal proof:} Multi-array testing (\texttt{LEN=1000}, fixed seed) is far stricter than single-array checks, yet does not replace Alive2~\cite{lopes2021alive2} or CoV~\cite{kwon2026cov}.
+  \item \textbf{Small blocker strata:} Four categories (\texttt{stride}, \texttt{dist-RAW}, \texttt{early-exit}, \texttt{array-bounds}) contain 1 loop each, and \texttt{fp-reorder} contains 2 loops; their percentages should be read as case evidence.
+\end{enumerate}
+
+\subsection{Reproducibility Artifacts}
+All code, LLVM~18 pass source, clean manifests, CSV datasets, and figure scripts are released at \href{https://github.com/dhanasinghbtech2024-dev/PreciseRemark}{https://github.com/dhanasinghbtech2024-dev/PreciseRemark} (with zero committed API keys; keys are loaded strictly from \texttt{.env}):
+\begin{lstlisting}[style=cstyle]
+sh compiler/build.sh
+python3 src/run_experiment.py --manifest data/loops_hard46_v3.json \
+  --out results/results_hard46_v3_comp.csv --conditions compiler_remarks \
+  --model gemini-3.5-flash-lite --strict-model \
+  --temperature 0.2 0.8 1.2 --trials 3 --workers 5
+python3 src/build_v3_figures.py
+\end{lstlisting}
+
+\section{Conclusion}
+We presented \textsc{PreciseRemarks}, an automated, strictly read-only LLVM~18 pass plugin that bridges compiler internals and AI coding agents without modifying Clang or generated assembly. Across 2,601 complete, zero-API-failure trials spanning two LLM tiers and 46 verified live unvectorized TSVC kernels, \textsc{PreciseRemarks}~v3 achieves 100.0\% diagnostic coverage with 0/21 false alarms, eliminates \texttt{\#pragma}/\texttt{restrict} shortcut dependence, reduces semantic-breaking bugs by up to 35\% versus a source-level regex generator, and delivers statistically significant global gains over both \texttt{no\_remarks} and Clang's default remarks---\textbf{44.9\%} vs.\ 35.7\%/20.3\% on \texttt{gemini-3.5-flash-lite} ($p=0.0087$) and \textbf{45.7\%} vs.\ 32.6\%/29.7\% on unseen \texttt{gemini-3.1-flash-lite} ($p=0.0022$). Extending the pass to Intel \texttt{icx}, integrating Alive2 translation validation, and evaluating on real-world HPC kernels beyond TSVC constitute promising directions for future work.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
