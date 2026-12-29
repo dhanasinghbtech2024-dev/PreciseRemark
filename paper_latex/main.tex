@@ -23,8 +23,12 @@
   showstringspaces=false,
   xleftmargin=4pt,
   xrightmargin=4pt,
-  aboveskip=4pt,
-  belowskip=4pt
+  aboveskip=10pt,
+  belowskip=8pt,
+  captionpos=t,
+  belowcaptionskip=5pt,
+  framextopmargin=2pt,
+  framexbottommargin=2pt
 }
 
 \title{Closing the Compiler--Agent Interface Gap: An Automated, Lowering-Aware LLVM~18 Pass for Structured Auto-Vectorization Remarks}
@@ -185,7 +189,7 @@ Pass v2 & 43 (93.5\%) & 1 (4.8\%) & Added Stages~2--5, \texttt{-g} source snippe
 \vspace{-4pt}
 \end{table*}
 
-\begin{lstlisting}[style=cstyle,caption={Actual remarks emitted by \textsc{PreciseRemarks}~v3 inside unmodified Clang~18.1.8 \texttt{-O3}.}]
+\begin{lstlisting}[style=cstyle,float=t,caption={Sample \textsc{PreciseRemarks}~v3 output (Clang~18.1.8 \texttt{-O3}).}]
 [s221] s221.c:4:18: remark: assumed read-after-write dependence between
   store 'b[i]' (line 4:18, earlier) and load 'b[i - 1]' (line 4:20,
   later); distance: 1 element(s); verdict: backward loop-carried;
@@ -218,18 +222,20 @@ Using \texttt{src/extract\_tsvc\_loops.py}, we extracted 78 standalone 1D C kern
 \centering
 \caption{TSVC 1D Kernel Audit Funnel (Clang/LLVM~18.1.8)}
 \label{tab:funnel}
-\begin{tabular}{lrp{3.9cm}}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{2.9cm}rp{3.8cm}}
 \toprule
-\textbf{Category} & \textbf{Count} & \textbf{Example Loops / Cause} \\
+\textbf{Category} & \textbf{Cnt.} & \textbf{Example Loops / Cause} \\
 \midrule
-Extracted 1D kernels & 78 & Standalone \texttt{tsvc\_extracted/*.c} \\
-Already vectorized (\texttt{-O3}) & $-21$ & \texttt{s000, s111, s112, s113, s1111, s1221, s252, ...} \\
-Dead-code eliminated (\texttt{-O3}) & $-9$ & \texttt{s311--s316, s3111, s331, s352} (no return/sink) \\
-Missing header & $-1$ & \texttt{s451} (\texttt{sinf}/\texttt{cosf} need \texttt{<math.h>}) \\
-Non-float pointer arg & $-1$ & \texttt{s442} (\texttt{int *indx} signature) \\
+Extracted 1D kernels & 78 & \texttt{tsvc\_extracted/*.c} \\
+Already vectorized (\texttt{-O3}) & $-21$ & \texttt{s000, s111, s112, s113, s1221, s252} \\
+Dead-code elim.\ (\texttt{-O3}) & $-9$ & \texttt{s311--s316, s3111, s331, s352} \\
+Missing header & $-1$ & \texttt{s451} (needs \texttt{<math.h>}) \\
+Non-float pointer arg & $-1$ & \texttt{s442} (\texttt{int *indx} arg) \\
 \midrule
-\textbf{Verified live hard set} & \textbf{46} & \texttt{data/loops\_hard46\_v3.json} \\
-\quad\textit{Vectorized by \texttt{-march=native}} & \textit{(14)} & \texttt{s124, s128, s253, s271--s2712, s441, s443} \\
+\textbf{Verified live hard set} & \textbf{46} & \texttt{loops\_hard46\_v3.json} \\
+\textit{Solved by \texttt{-march=native}} & \textit{(14)} & \texttt{s124, s128, s253, s271--s2712, s441, s443} \\
 \bottomrule
 \end{tabular}
 \vspace{-4pt}
@@ -446,7 +452,7 @@ Listing~2 illustrates four exact verified rewrites generated under \textsc{Preci
 \end{itemize}
 Additionally, \textbf{\texttt{s443}} (structured \texttt{goto L20/L30} branch) jumped from \textbf{0/30} across all baselines and \textsc{Pass~v2} to \textbf{15/15 (100.0\%)} with \textsc{Pass~v3} across \emph{both} models!
 
-\begin{lstlisting}[style=cstyle,caption={Verified \textsc{PURE\_SOURCE} rewrites generated under \textsc{PreciseRemarks}~v3.}]
+\begin{lstlisting}[style=cstyle,float=t,caption={Verified \textsc{PURE\_SOURCE} rewrites (\textsc{PreciseRemarks}~v3).}]
 // s271 (3.5-lite: 0/9 v2 -> 9/9 v3) -- multiplicative masking
 for (int i = 0; i < LEN; i++) {
     float m = (b[i] > (float)0.) ? (float)1. : (float)0.;
@@ -473,7 +479,7 @@ for (int i = 0; i < LEN - 1; i++) d[i] = a[i] * e[i];
 \subsection{Analysis of Real Runtime Crashes in \texttt{gemini-3.1-flash-lite}}
 Seventeen of the 828 complete \texttt{gemini-3.1-flash-lite} trials compiled and even reported ``vectorized,'' yet crashed with \texttt{SIGSEGV} during differential testing (13 on \texttt{s243}, 3 on \texttt{s241}, 1 on \texttt{s123}). Listing~3 shows both root causes: (i)~hallucinated \texttt{\_\_builtin\_assume\_aligned(a+1, 16)} on a 4-byte-aligned pointer, causing Clang to emit aligned SSE loads that fault at runtime; and (ii)~an off-by-one stride error (\texttt{2*i + offsets[i]}) overflowing buffer \texttt{a}. All 17 crashes are retained honestly as failures in Table~\ref{tab:main}--Table~\ref{tab:appendix}, illustrating why runtime/formal verification is indispensable when deploying LLM-refactored code.
 
-\begin{lstlisting}[style=cstyle,caption={Real \texttt{SIGSEGV}-causing bugs emitted by \texttt{gemini-3.1-flash-lite} (counted as failures).}]
+\begin{lstlisting}[style=cstyle,float=t,caption={Real \texttt{SIGSEGV} bugs from \texttt{gemini-3.1-flash-lite}.}]
 // s243 -- misaligned pointer assertion -> aligned SSE load SIGSEGV
 float *a_next = (float *)__builtin_assume_aligned(a + 1, 16);
 // s123 -- overflow (should be idx = i + offsets[i]) -> heap/stack fault
