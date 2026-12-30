@@ -293,6 +293,73 @@ def fig_qwen7b():
     save_fig(fig, "fig_qwen7b_v5")
 
 
+def fig_v5_strict():
+    hv_p = ROOT / "results" / "results_heldout_v5_35lite.csv"
+    h5_p = ROOT / "results" / "results_hard57_v5_35lite.csv"
+    ho4_p = ROOT / "results" / "results_heldout11_v4.csv"
+    if not (hv_p.exists() and h5_p.exists()):
+        return
+    hv = pd.read_csv(hv_p)
+    h5 = pd.read_csv(h5_p)
+    ho4 = pd.read_csv(ho4_p) if ho4_p.exists() else None
+
+    def rates(df, cond):
+        d = df[df["condition"] == cond]
+        p = is_true(d["pure_source_ok"])
+        ni = is_true(d["strict_no_ov_ok"]) if "strict_no_ov_ok" in d.columns else (p & is_true(d["nan_inf_ok"]) & is_true(d["multi_ok"]))
+        if "strict_ok" in d.columns:
+            st = is_true(d["strict_ok"])
+        else:
+            ov = d["overlap_ok"].isna() | (d["overlap_ok"].astype(str).str.strip() == "") | is_true(d["overlap_ok"])
+            st = ni & ov
+        return 100.0 * p.mean(), 100.0 * ni.mean(), 100.0 * st.mean()
+
+    fig, axes = plt.subplots(1, 3, figsize=(7.4, 2.75), sharey=True)
+    panels = [
+        (axes[0], hv, "(a) HELDOUT-V5 (L=35, v5)\n[frozen tag, interleaved]"),
+        (axes[1], h5, "(b) TSVC HARD-57 (L=57, v5)\n[interleaved, -O3]"),
+    ]
+    conds = [("no_remarks", "No Rem.", "#7A869A"), ("vague_remarks", "Clang", "#D95F02"), ("compiler_remarks", "Precise v5", "#1B7837")]
+    x = np.arange(3)
+    w = 0.25
+    for ax, df, title in panels:
+        for i, (ck, lbl, col) in enumerate(conds):
+            p, ni, st = rates(df, ck)
+            vals = [p, ni, st]
+            bars = ax.bar(x + (i - 1) * w, vals, width=w, color=col, label=lbl, edgecolor="white", linewidth=0.45)
+            for b, v in zip(bars, vals):
+                ax.text(b.get_x() + b.get_width() / 2, v + 1.0, f"{v:.1f}", ha="center", va="bottom", fontsize=5.6, fontweight="bold" if ck == "compiler_remarks" else "normal")
+        ax.set_xticks(x)
+        ax.set_xticklabels(["PURE", "+NaN/Inf", "STRICT"], fontsize=7.0)
+        ax.set_title(title, fontsize=7.8)
+        ax.set_ylim(0, 66)
+        ax.grid(axis="y", alpha=0.25, linestyle="--")
+    axes[0].set_ylabel("Success Rate (%)")
+
+    # Panel C: v4 multiplicative masking vs v5 bit-blend -0.0 masking (STRICT & +NaN/Inf)
+    if ho4 is not None:
+        ax = axes[2]
+        v4_p, v4_ni, v4_st = rates(ho4, "compiler_remarks")
+        v5_p, v5_ni, v5_st = rates(hv, "compiler_remarks")
+        x2 = np.arange(3)
+        b1 = ax.bar(x2 - 0.18, [v4_p, v4_ni, v4_st], width=0.35, color="#C0392B", label="v4 (mult. 0*x, HO-11)", edgecolor="white", linewidth=0.45)
+        b2 = ax.bar(x2 + 0.18, [v5_p, v5_ni, v5_st], width=0.35, color="#1B7837", label="v5 (bit-blend -0.0, HO-35)", edgecolor="white", linewidth=0.45)
+        for b, v in zip(b1, [v4_p, v4_ni, v4_st]):
+            ax.text(b.get_x() + b.get_width() / 2, v + 1.0, f"{v:.1f}", ha="center", va="bottom", fontsize=5.8)
+        for b, v in zip(b2, [v5_p, v5_ni, v5_st]):
+            ax.text(b.get_x() + b.get_width() / 2, v + 1.0, f"{v:.1f}", ha="center", va="bottom", fontsize=5.8, fontweight="bold")
+        ax.set_xticks(x2)
+        ax.set_xticklabels(["PURE", "+NaN/Inf", "STRICT"], fontsize=7.0)
+        ax.set_title("(c) Masking Fix: v4 vs. v5\n(Held-Out, PreciseRemarks)", fontsize=7.8)
+        ax.grid(axis="y", alpha=0.25, linestyle="--")
+        ax.legend(loc="upper right", frameon=False, fontsize=5.9)
+
+    h0, l0 = axes[0].get_legend_handles_labels()
+    fig.legend(h0, l0, loc="upper center", ncol=3, bbox_to_anchor=(0.36, 1.06), frameon=False, fontsize=7.0)
+    fig.tight_layout()
+    save_fig(fig, "fig_v5_strict")
+
+
 def main():
     fig_split_native14_hard32()
     fig_ablation()
@@ -300,6 +367,7 @@ def main():
     fig_extra_suite("results_native43_v4.csv", "fig_native43_v4", "TSVC Native-Hard-43 (-O3 -march=native)")
     fig_extra_suite("results_heldout11_v4.csv", "fig_heldout11_v4", "Held-Out PolyBench/HPC-11 (-O3)")
     fig_qwen7b()
+    fig_v5_strict()
 
 
 if __name__ == "__main__":
