@@ -360,6 +360,103 @@ def fig_v5_strict():
     save_fig(fig, "fig_v5_strict")
 
 
+def fig_qwen_v5():
+    q5_p = ROOT / "results" / "results_qwen25_coder_7b_v5.csv"
+    q4_p = ROOT / "results" / "results_qwen25_coder_7b.csv"
+    if not (q5_p.exists() and q4_p.exists()):
+        return
+    q5 = pd.read_csv(q5_p)
+    q4 = pd.read_csv(q4_p)
+    hv = q5[q5["suite"] == "loops_heldout_v5"]
+    h5 = q5[q5["suite"] == "loops_hard57"]
+    h4 = q4[q4["suite"] == "loops_hard57"]
+
+    def rates(df, cond):
+        d = df[df["condition"] == cond]
+        p = is_true(d["pure_source_ok"])
+        ni = is_true(d["strict_no_ov_ok"]) if "strict_no_ov_ok" in d.columns else (p & is_true(d["nan_inf_ok"]) & is_true(d["multi_ok"]))
+        if "strict_ok" in d.columns:
+            st = is_true(d["strict_ok"])
+        else:
+            ov = d["overlap_ok"].isna() | (d["overlap_ok"].astype(str).str.strip() == "") | is_true(d["overlap_ok"])
+            st = ni & ov
+        return 100.0 * p.mean(), 100.0 * ni.mean(), 100.0 * st.mean()
+
+    fig, axes = plt.subplots(1, 3, figsize=(7.5, 2.85), gridspec_kw={"width_ratios": [1.0, 1.05, 1.25]})
+
+    # Panel A: HELDOUT-V5 (L=35, Qwen v5)
+    ax = axes[0]
+    x = np.arange(3)
+    w = 0.27
+    conds = [("no_remarks", "No Rem.", "#7A869A"), ("vague_remarks", "Clang", "#D95F02"), ("compiler_remarks", "Precise v5", "#1B7837")]
+    for i, (ck, lbl, col) in enumerate(conds):
+        vals = list(rates(hv, ck))
+        bars = ax.bar(x + (i - 1) * (w + 0.02), vals, width=w, color=col, label=lbl, edgecolor="white", linewidth=0.45)
+        for b, v in zip(bars, vals):
+            ax.text(b.get_x() + b.get_width() / 2, v + 0.8, f"{v:.1f}", ha="center", va="bottom", fontsize=4.8, fontweight="bold" if ck == "compiler_remarks" else "normal")
+    ax.set_xticks(x)
+    ax.set_xticklabels(["PURE", "+NaN/Inf", "STRICT"], fontsize=6.9)
+    ax.set_ylabel("Success Rate (%)")
+    ax.set_title("(a) Qwen-7B HELDOUT-V5\n(L=35, tag v5, Holm p<=0.005)", fontsize=7.5)
+    ax.set_ylim(0, 44)
+    ax.grid(axis="y", alpha=0.25, linestyle="--")
+
+    # Panel B: Qwen-7B HARD-57 & NAT-14 v4 vs v5 trade-off
+    ax = axes[1]
+    groups = ["H57\nPURE", "H57\nSTRICT", "NAT14\nPURE", "NAT14\nSTRICT"]
+    v4_h = rates(h4, "compiler_remarks")
+    v5_h = rates(h5, "compiler_remarks")
+    v4_n = rates(h4[h4["loop"].isin(NATIVE14)], "compiler_remarks")
+    v5_n = rates(h5[h5["loop"].isin(NATIVE14)], "compiler_remarks")
+    vals4 = [v4_h[0], v4_h[2], v4_n[0], v4_n[2]]
+    vals5 = [v5_h[0], v5_h[2], v5_n[0], v5_n[2]]
+    x2 = np.arange(4)
+    w2 = 0.34
+    b4 = ax.bar(x2 - w2 / 2, vals4, width=w2, color="#C0392B", label="v4 (mult. 0*x)", edgecolor="white", linewidth=0.45)
+    b5 = ax.bar(x2 + w2 / 2, vals5, width=w2, color="#1B7837", label="v5 (bit-blend -0.0)", edgecolor="white", linewidth=0.45)
+    for b, v in zip(b4, vals4):
+        ax.text(b.get_x() + b.get_width() / 2, v + 0.9, f"{v:.1f}", ha="center", va="bottom", fontsize=5.2)
+    for b, v in zip(b5, vals5):
+        ax.text(b.get_x() + b.get_width() / 2, v + 0.9, f"{v:.1f}", ha="center", va="bottom", fontsize=5.2, fontweight="bold")
+    ax.set_xticks(x2)
+    ax.set_xticklabels(groups, fontsize=6.4)
+    ax.set_title("(b) Qwen-7B: v4 vs. v5 Trade-Off\n(PURE drops, STRICT rises)", fontsize=7.5)
+    ax.set_ylim(0, 68)
+    ax.grid(axis="y", alpha=0.25, linestyle="--")
+    ax.legend(loc="upper center", frameon=False, fontsize=5.7, ncol=1, bbox_to_anchor=(0.52, 1.01))
+
+    # Panel C: Qwen v5 STRICT runtime median speedups (representative spread: all <1x + top 9)
+    ax = axes[2]
+    sc = q5[(q5["condition"] == "compiler_remarks") & is_true(q5["strict_ok"])].copy()
+    sc["speedup"] = pd.to_numeric(sc["speedup"], errors="coerce")
+    sc = sc.dropna(subset=["speedup"])
+    med = sc.groupby("loop")["speedup"].median().sort_values()
+    slow_lps = med[med < 1.0]
+    fast_lps = med[med >= 1.0].tail(9)
+    show = pd.concat([slow_lps, fast_lps])
+    y = np.arange(len(show))
+    cols = ["#C0392B" if v < 1.0 else "#2E6F9E" for v in show.values]
+    bars = ax.barh(y, show.values, color=cols, height=0.68, edgecolor="white", linewidth=0.4)
+    ax.axvline(1.0, color="#222222", linestyle="--", linewidth=0.9)
+    ax.set_yticks(y)
+    ax.set_yticklabels([lp.replace("hv_", "") for lp in show.index], fontsize=5.9)
+    ax.set_xlabel("Median Speedup (×, log)", fontsize=7.2)
+    ax.set_xscale("log")
+    ax.set_xlim(0.45, 14.5)
+    ax.set_title("(c) Qwen-7B v5 STRICT Speedups\n(all <1× + top 9 winners)", fontsize=7.5)
+    ax.grid(axis="x", alpha=0.25, linestyle="--")
+    for b, v in zip(bars, show.values):
+        if v < 1.0:
+            ax.text(v * 0.92, b.get_y() + b.get_height() / 2, f"{v:.2f}×", va="center", ha="right", fontsize=4.9, color="white", fontweight="bold")
+        else:
+            ax.text(v * 1.07, b.get_y() + b.get_height() / 2, f"{v:.2f}×", va="center", ha="left", fontsize=5.0)
+
+    h0, l0 = axes[0].get_legend_handles_labels()
+    fig.legend(h0, l0, loc="upper center", ncol=3, bbox_to_anchor=(0.18, 1.06), frameon=False, fontsize=6.6)
+    fig.tight_layout()
+    save_fig(fig, "fig_qwen_v5")
+
+
 def main():
     fig_split_native14_hard32()
     fig_ablation()
@@ -367,6 +464,7 @@ def main():
     fig_extra_suite("results_native43_v4.csv", "fig_native43_v4", "TSVC Native-Hard-43 (-O3 -march=native)")
     fig_qwen7b()
     fig_v5_strict()
+    fig_qwen_v5()
 
 
 if __name__ == "__main__":

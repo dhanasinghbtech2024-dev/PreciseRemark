@@ -176,6 +176,46 @@ def main():
         compare(qh[qh["condition"]=="compiler_remarks"], qh[qh["condition"]=="no_remarks"], "pure_source_ok", "Q7B HO11 v4 vs none (PURE)"),
     ], "V4 QWEN2.5-CODER-7B (EXACT WILCOXON)")
 
+    # 5. V5 Qwen2.5-Coder-7B-Instruct (2,760 trials: HARD-57 + HELDOUT-V5, with CLOCK_MONOTONIC timings)
+    q5_path = ROOT / "results" / "results_qwen25_coder_7b_v5.csv"
+    if q5_path.exists():
+        q5 = add_strict_cols(pd.read_csv(q5_path))
+        q5t = q5[q5["suite"] == "loops_hard57"]
+        q5h = q5[q5["suite"] == "loops_heldout_v5"]
+        summarize_df(q5h, "V5 Qwen2.5-Coder-7B HELDOUT-V5 (-O3)")
+        summarize_df(q5t, "V5 Qwen2.5-Coder-7B HARD-57 (-O3)")
+        summarize_df(q5t[q5t["loop"].isin(h46_loops)], "V5 Qwen2.5-Coder-7B HARD-46 (-O3)")
+        summarize_df(q5t[q5t["loop"].isin(NATIVE14)], "V5 Qwen2.5-Coder-7B NATIVE-14 (-O3)")
+        summarize_df(q5t[q5t["loop"].isin(h32_loops)], "V5 Qwen2.5-Coder-7B HARD-32 (-O3)")
+        summarize_df(q5t[q5t["loop"].isin(r11_loops)], "V5 Qwen2.5-Coder-7B RESTORED-11 (-O3)")
+        print_family([
+            compare(q5h[q5h["condition"]=="compiler_remarks"], q5h[q5h["condition"]=="no_remarks"], "strict_ok", "Q7B HV5 v5 vs none (STRICT)"),
+            compare(q5h[q5h["condition"]=="compiler_remarks"], q5h[q5h["condition"]=="vague_remarks"], "strict_ok", "Q7B HV5 v5 vs vague (STRICT)"),
+            compare(q5h[q5h["condition"]=="compiler_remarks"], q5h[q5h["condition"]=="no_remarks"], "strict_no_ov_ok", "Q7B HV5 v5 vs none (NO_OV)"),
+            compare(q5h[q5h["condition"]=="compiler_remarks"], q5h[q5h["condition"]=="vague_remarks"], "strict_no_ov_ok", "Q7B HV5 v5 vs vague (NO_OV)"),
+            compare(q5h[q5h["condition"]=="compiler_remarks"], q5h[q5h["condition"]=="no_remarks"], "pure_source_ok", "Q7B HV5 v5 vs none (PURE)"),
+            compare(q5h[q5h["condition"]=="compiler_remarks"], q5h[q5h["condition"]=="vague_remarks"], "pure_source_ok", "Q7B HV5 v5 vs vague (PURE)"),
+        ], "V5 QWEN2.5-CODER-7B HELDOUT-V5")
+        print_family([
+            compare(q5t[q5t["condition"]=="compiler_remarks"], q5t[q5t["condition"]=="no_remarks"], "strict_ok", "Q7B H57 v5 vs none (STRICT)"),
+            compare(q5t[q5t["condition"]=="compiler_remarks"], q5t[q5t["condition"]=="vague_remarks"], "strict_ok", "Q7B H57 v5 vs vague (STRICT)"),
+            compare(q5t[q5t["condition"]=="compiler_remarks"], q5t[q5t["condition"]=="no_remarks"], "strict_no_ov_ok", "Q7B H57 v5 vs none (NO_OV)"),
+            compare(q5t[q5t["condition"]=="compiler_remarks"], q5t[q5t["condition"]=="vague_remarks"], "strict_no_ov_ok", "Q7B H57 v5 vs vague (NO_OV)"),
+            compare(q5t[q5t["condition"]=="compiler_remarks"], q5t[q5t["condition"]=="no_remarks"], "pure_source_ok", "Q7B H57 v5 vs none (PURE)"),
+            compare(q5t[q5t["condition"]=="compiler_remarks"], q5t[q5t["condition"]=="vague_remarks"], "pure_source_ok", "Q7B H57 v5 vs vague (PURE)"),
+            compare(q5t[(q5t["condition"]=="compiler_remarks") & q5t["loop"].isin(h32_loops)], q5t[(q5t["condition"]=="no_remarks") & q5t["loop"].isin(h32_loops)], "strict_ok", "Q7B H32 v5 vs none (STRICT)"),
+            compare(q5t[(q5t["condition"]=="compiler_remarks") & q5t["loop"].isin(h32_loops)], q5t[(q5t["condition"]=="vague_remarks") & q5t["loop"].isin(h32_loops)], "strict_ok", "Q7B H32 v5 vs vague (STRICT)"),
+            compare(q5t[(q5t["condition"]=="compiler_remarks") & q5t["loop"].isin(NATIVE14)], q5t[(q5t["condition"]=="no_remarks") & q5t["loop"].isin(NATIVE14)], "strict_ok", "Q7B NAT14 v5 vs none (STRICT)"),
+            compare(q5t[(q5t["condition"]=="compiler_remarks") & q5t["loop"].isin(NATIVE14)], q5t[(q5t["condition"]=="vague_remarks") & q5t["loop"].isin(NATIVE14)], "strict_ok", "Q7B NAT14 v5 vs vague (STRICT)"),
+        ], "V5 QWEN2.5-CODER-7B HARD-57")
+        print_family([
+            compare(q5t[q5t["condition"]=="compiler_remarks"], qt[qt["condition"]=="compiler_remarks"], "strict_ok", "Q7B H57 v5 vs v4 (STRICT)"),
+            compare(q5t[q5t["condition"]=="compiler_remarks"], qt[qt["condition"]=="compiler_remarks"], "strict_no_ov_ok", "Q7B H57 v5 vs v4 (NO_OV)"),
+            compare(q5t[q5t["condition"]=="compiler_remarks"], qt[qt["condition"]=="compiler_remarks"], "pure_source_ok", "Q7B H57 v5 vs v4 (PURE)"),
+            compare(q5t[(q5t["condition"]=="compiler_remarks") & q5t["loop"].isin(NATIVE14)], qt[(qt["condition"]=="compiler_remarks") & qt["loop"].isin(NATIVE14)], "strict_ok", "Q7B NAT14 v5 vs v4 (STRICT)"),
+            compare(q5t[(q5t["condition"]=="compiler_remarks") & q5t["loop"].isin(h32_loops)], qt[(qt["condition"]=="compiler_remarks") & qt["loop"].isin(h32_loops)], "strict_ok", "Q7B H32 v5 vs v4 (STRICT)"),
+        ], "Q7B PAIRED v5 vs v4 (COMPILER_REMARKS)")
+
 
 if __name__ == "__main__":
     main()
