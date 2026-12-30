@@ -1,0 +1,378 @@
+
+================================================================================
+TSVC HARD-46 (-O3) (46 kernels)
+================================================================================
+
+[s1113] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s1113.c:3:18: remark: assumed unknown-direction dependence between load 'a[LEN/2]' (line 3:20, earlier iteration) and store 'a[i]' (line 3:18, later iteration); distance: not a compile-time constant; analysis verdict: unknown (analysis could not prove safety); suggestion: the compiler could not prove the distance/direction (possible aliasing or indirect/non-affine index): simplify the index to an affine function of 'i' or separate the conflicting accesses into distinct loops
+
+[s116] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s116.c:7:24: remark: assumed write-after-read dependence between load 'a[i + 5]' (line 7:24, earlier iteration) and store 'a[i]' (line 3:18, later iteration); distance: 5 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: false (anti) dependence: copy 'a[i + 5]' into a temporary or distribute/reorder statements before overwriting 'a[i]'
+
+[s123] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s123.c:5:14: remark: assumed live-out-scalar blocker involving 'j.036' (line 5:14); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'j.036' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops
+
+[s124] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s124.c:5:17: remark: assumed cost-model-branch blocker at line 5:17; analysis verdict: multi-block control flow (if/else/goto) inside loop body increases vectorization cost; suggestion: for index-range branches ('i < mid'), split the loop into two branchless loops; for data-dependent conditional accumulations ('+='), use multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') instead of 'cond ? x : 0.0f' (caution: 0.0f * Inf yields NaN when exact IEEE-754 semantics must be preserved)
+
+[s128] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s128.c:8:18: remark: assumed cost-model-stride blocker at 'b[k]' (line 8:18); analysis verdict: non-unit-stride or coupled index access increases vectorization cost; suggestion: rewrite coupled indices (j, k) explicitly as linear functions of 'i' (e.g. 2*i, 2*i+1) and distribute independent writes into separate loops
+
+[s161] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s161.c:1:6: remark: assumed unknown-direction dependence between load 'c.pn' (line 0:0, earlier iteration) and store 'a.sink' (line 0:0, later iteration); distance: not a compile-time constant; analysis verdict: unknown (analysis could not prove safety); suggestion: the compiler could not prove the distance/direction (possible aliasing or indirect/non-affine index): simplify the index to an affine function of 'i' or separate the conflicting accesses into distinct loops
+
+[s1161] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s1161.c:1:6: remark: assumed unknown-direction dependence between load 'a[i]' (line 9:20, earlier iteration) and store 'a.sink' (line 0:0, later iteration); distance: not a compile-time constant; analysis verdict: unknown (analysis could not prove safety); suggestion: the compiler could not prove the distance/direction (possible aliasing or indirect/non-affine index): simplify the index to an affine function of 'i' or separate the conflicting accesses into distinct loops
+
+[s211] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s211.c:4:18: remark: assumed read-after-write dependence between store 'b[i]' (line 4:18, earlier iteration) and load 'b[i - 1]' (line 3:20, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: cross-statement flow dependence (between lines 4 and 3): try loop distribution (split independent statements into separate loops) or reorder statements while buffering any anti-dependent read in a temporary; if part of a cycle, shift/peel the producer statement; independent store(s) safe to split out: 'a' (line 3:18)
+
+[s212] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s212.c:4:21: remark: assumed write-after-read dependence between load 'a[i + 1]' (line 4:21, earlier iteration) and store 'a' (line 3:18, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: false (anti) dependence: copy 'a[i + 1]' into a temporary or distribute/reorder statements before overwriting 'a'
+
+[s1213] (2 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s1213.c:4:18: remark: assumed read-after-write dependence between store 'b[i]' (line 4:18, earlier iteration) and load 'b[i-1]' (line 3:20, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: cross-statement flow dependence (between lines 4 and 3): try loop distribution (split independent statements into separate loops) or reorder statements while buffering any anti-dependent read in a temporary; if part of a cycle, shift/peel the producer statement
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s1213.c:4:20: remark: assumed write-after-read dependence between load 'a[i+1]' (line 4:20, earlier iteration) and store 'a[i]' (line 3:18, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: false (anti) dependence: copy 'a[i+1]' into a temporary or distribute/reorder statements before overwriting 'a[i]'
+
+[s221] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s221.c:4:18: remark: assumed read-after-write dependence between store 'b[i]' (line 4:18, earlier iteration) and load 'b[i - 1]' (line 4:20, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: true self-recurrence on 'b': a temporary variable will NOT remove it; distribute any independent statements into a separate loop, or rewrite as a blocked prefix/scan; independent store(s) safe to split out: 'a' (line 3:18)
+
+[s222] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s222.c:4:18: remark: assumed read-after-write dependence between store 'e[i]' (line 4:18, earlier iteration) and load 'e[i - 1]' (line 4:20, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: true self-recurrence on 'e': a temporary variable will NOT remove it; distribute any independent statements into a separate loop, or rewrite as a blocked prefix/scan; independent store(s) safe to split out: 'a' (line 3:18)
+
+[s241] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s241.c:4:27: remark: assumed write-after-read dependence between load 'a[i+1]' (line 4:27, earlier iteration) and store 'a[i]' (line 3:18, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: false (anti) dependence: copy 'a[i+1]' into a temporary or distribute/reorder statements before overwriting 'a[i]'
+
+[s243] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s243.c:5:27: remark: assumed write-after-read dependence between load 'a[i+1]' (line 5:27, earlier iteration) and store 'a[i]' (line 3:18, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: false (anti) dependence: copy 'a[i+1]' into a temporary or distribute/reorder statements before overwriting 'a[i]'
+
+[s244] (2 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s244.c:5:29: remark: assumed write-after-read dependence between load 'a[i+1]' (line 5:29, earlier iteration) and store 'a[i]' (line 3:18, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: false (anti) dependence: copy 'a[i+1]' into a temporary or distribute/reorder statements before overwriting 'a[i]'
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s244.c:5:20: remark: assumed write-after-write dependence between store 'a[i+1]' (line 5:20, earlier iteration) and store 'a[i]' (line 3:18, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: output dependence on 'a': separate or buffer the conflicting writes so each element is written in one iteration per loop; independent store(s) safe to split out: 'b' (line 4:18)
+
+[s1244] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s1244.c:4:27: remark: assumed write-after-read dependence between load 'a[i+1]' (line 4:27, earlier iteration) and store 'a[i]' (line 3:18, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: false (anti) dependence: copy 'a[i+1]' into a temporary or distribute/reorder statements before overwriting 'a[i]'
+
+[s2251] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s2251.c:4:21: remark: assumed live-out-scalar blocker involving 's.025' (line 4:21); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 's.025' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops
+
+[s3251] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s3251.c:5:22: remark: assumed distributable-raw dependence between store 'a[i+1]' (line 3:20, earlier iteration) and load 'a[i]' (line 5:22, later iteration); distance: 1 element(s); analysis verdict: forward, blocks store-to-load forwarding (distributable); suggestion: forward cross-statement dependence (blocks store-to-load forwarding, NOT an irreducible recurrence): split the store and load statements into separate loops so each vectorizes independently; IMPORTANT: preserve original values of array(s) both read and overwritten in this loop ('b') by copying into a temporary buffer before updating them, or running readers before writers; independent store(s) safe to split out: 'b' (line 4:20), 'd' (line 5:20)
+
+[s253] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s253.c:6:22: remark: assumed cost-model-branch blocker at 'c' (line 6:22); analysis verdict: conditional branch/store inside loop body defeats if-conversion or baseline cost model; suggestion: Clang often rejects a ternary select ('cond ? x : 0.0f') too -- for conditional accumulations ('+='), prefer multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') so LLVM emits unconditional fmul/fadd (caution: 0.0f * Inf yields NaN, so only use when operands are finite or guard explicitly when exact IEEE-754 NaN/Inf preservation is required); for independent statements, split them into separate loops
+
+[s254] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s254.c:1:6: remark: assumed live-out-scalar blocker involving 'x.0.in15' (line 0:0); analysis verdict: data-dependent or wrap-around array index; suggestion: loop-carried array index 'x.0.in15' blocks canonical bounds/vectorization: if it wraps from the previous iteration (e.g. im1=i), peel iteration 0 and index directly as i-1 / i-2; if it increments conditionally (stream compaction), note sequential index compaction cannot vectorize directly without prefix-sum/two-pass or masking
+
+[s255] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s255.c:1:6: remark: assumed live-out-scalar blocker involving 'x.0.in22' (line 0:0); analysis verdict: data-dependent or wrap-around array index; suggestion: loop-carried array index 'x.0.in22' blocks canonical bounds/vectorization: if it wraps from the previous iteration (e.g. im1=i), peel iteration 0 and index directly as i-1 / i-2; if it increments conditionally (stream compaction), note sequential index compaction cannot vectorize directly without prefix-sum/two-pass or masking
+
+[s261] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s261.c:7:18: remark: assumed read-after-write dependence between store 'c[i]' (line 7:18, earlier iteration) and load 'c[i-1]' (line 5:24, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: cross-statement flow dependence (between lines 7 and 5): try loop distribution (split independent statements into separate loops) or reorder statements while buffering any anti-dependent read in a temporary; if part of a cycle, shift/peel the producer statement; independent store(s) safe to split out: 'a' (line 5:18)
+
+[s271] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s271.c:4:22: remark: assumed cost-model-branch blocker at 'a' (line 4:22); analysis verdict: conditional branch/store inside loop body defeats if-conversion or baseline cost model; suggestion: Clang often rejects a ternary select ('cond ? x : 0.0f') too -- for conditional accumulations ('+='), prefer multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') so LLVM emits unconditional fmul/fadd (caution: 0.0f * Inf yields NaN, so only use when operands are finite or guard explicitly when exact IEEE-754 NaN/Inf preservation is required); for independent statements, split them into separate loops
+
+[s273] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s273.c:5:22: remark: assumed cost-model-branch blocker at 'b' (line 5:22); analysis verdict: conditional branch/store inside loop body defeats if-conversion or baseline cost model; suggestion: Clang often rejects a ternary select ('cond ? x : 0.0f') too -- for conditional accumulations ('+='), prefer multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') so LLVM emits unconditional fmul/fadd (caution: 0.0f * Inf yields NaN, so only use when operands are finite or guard explicitly when exact IEEE-754 NaN/Inf preservation is required); for independent statements, split them into separate loops
+
+[s274] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s274.c:7:22: remark: assumed cost-model-branch blocker at 'a[i]' (line 7:22); analysis verdict: conditional branch/store inside loop body defeats if-conversion or baseline cost model; suggestion: Clang often rejects a ternary select ('cond ? x : 0.0f') too -- for conditional accumulations ('+='), prefer multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') so LLVM emits unconditional fmul/fadd (caution: 0.0f * Inf yields NaN, so only use when operands are finite or guard explicitly when exact IEEE-754 NaN/Inf preservation is required); for independent statements, split them into separate loops
+
+[s276] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s276.c:1:6: remark: assumed cost-model-branch blocker at unknown location; analysis verdict: conditional select inside loop body inhibits baseline vectorization cost model; suggestion: if the condition compares loop index 'i' against a threshold (e.g. i+1 < mid), split into two separate branchless loops; otherwise for conditional accumulations ('+='), use multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') (caution: 0.0f * Inf yields NaN when exact IEEE-754 semantics must be preserved)
+
+[s277] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s277.c:11:24: remark: assumed read-after-write dependence between store 'b[i+1]' (line 11:24, earlier iteration) and load 'b[i]' (line 6:21, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: cross-statement flow dependence (between lines 11 and 6): try loop distribution (split independent statements into separate loops) or reorder statements while buffering any anti-dependent read in a temporary; if part of a cycle, shift/peel the producer statement; independent store(s) safe to split out: 'a' (line 9:22)
+
+[s278] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s278.c:6:18: remark: assumed cost-model-branch blocker at 'b[i]' (line 6:18); analysis verdict: conditional branch/store inside loop body defeats if-conversion or baseline cost model; suggestion: Clang often rejects a ternary select ('cond ? x : 0.0f') too -- for conditional accumulations ('+='), prefer multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') so LLVM emits unconditional fmul/fadd (caution: 0.0f * Inf yields NaN, so only use when operands are finite or guard explicitly when exact IEEE-754 NaN/Inf preservation is required); for independent statements, split them into separate loops
+
+[s279] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s279.c:6:18: remark: assumed cost-model-branch blocker at 'b[i]' (line 6:18); analysis verdict: conditional branch/store inside loop body defeats if-conversion or baseline cost model; suggestion: Clang often rejects a ternary select ('cond ? x : 0.0f') too -- for conditional accumulations ('+='), prefer multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') so LLVM emits unconditional fmul/fadd (caution: 0.0f * Inf yields NaN, so only use when operands are finite or guard explicitly when exact IEEE-754 NaN/Inf preservation is required); for independent statements, split them into separate loops
+
+[s1279] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s1279.c:5:26: remark: assumed cost-model-branch blocker at 'c' (line 5:26); analysis verdict: conditional branch/store inside loop body defeats if-conversion or baseline cost model; suggestion: Clang often rejects a ternary select ('cond ? x : 0.0f') too -- for conditional accumulations ('+='), prefer multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') so LLVM emits unconditional fmul/fadd (caution: 0.0f * Inf yields NaN, so only use when operands are finite or guard explicitly when exact IEEE-754 NaN/Inf preservation is required); for independent statements, split them into separate loops
+
+[s2711] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s2711.c:4:22: remark: assumed cost-model-branch blocker at 'a' (line 4:22); analysis verdict: conditional branch/store inside loop body defeats if-conversion or baseline cost model; suggestion: Clang often rejects a ternary select ('cond ? x : 0.0f') too -- for conditional accumulations ('+='), prefer multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') so LLVM emits unconditional fmul/fadd (caution: 0.0f * Inf yields NaN, so only use when operands are finite or guard explicitly when exact IEEE-754 NaN/Inf preservation is required); for independent statements, split them into separate loops
+
+[s2712] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s2712.c:4:22: remark: assumed cost-model-branch blocker at 'a' (line 4:22); analysis verdict: conditional branch/store inside loop body defeats if-conversion or baseline cost model; suggestion: Clang often rejects a ternary select ('cond ? x : 0.0f') too -- for conditional accumulations ('+='), prefer multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') so LLVM emits unconditional fmul/fadd (caution: 0.0f * Inf yields NaN, so only use when operands are finite or guard explicitly when exact IEEE-754 NaN/Inf preservation is required); for independent statements, split them into separate loops
+
+[s281] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s281.c:5:18: remark: assumed unknown-direction dependence between load 'a[LEN-i-1]' (line 4:17, earlier iteration) and store 'a[i]' (line 5:18, later iteration); distance: not a compile-time constant; analysis verdict: unknown (analysis could not prove safety); suggestion: the compiler could not prove the distance/direction (possible aliasing or indirect/non-affine index): simplify the index to an affine function of 'i' or separate the conflicting accesses into distinct loops; independent store(s) safe to split out: 'b' (line 6:18)
+
+[s291] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s291.c:5:28: remark: assumed live-out-scalar blocker involving 'im1.012' (line 5:28); analysis verdict: data-dependent or wrap-around array index; suggestion: loop-carried array index 'im1.012' blocks canonical bounds/vectorization: if it wraps from the previous iteration (e.g. im1=i), peel iteration 0 and index directly as i-1 / i-2; if it increments conditionally (stream compaction), note sequential index compaction cannot vectorize directly without prefix-sum/two-pass or masking
+
+[s292] (2 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s292.c:6:37: remark: assumed live-out-scalar blocker involving 'im2.020' (line 6:37); analysis verdict: data-dependent or wrap-around array index; suggestion: loop-carried array index 'im2.020' blocks canonical bounds/vectorization: if it wraps from the previous iteration (e.g. im1=i), peel iteration 0 and index directly as i-1 / i-2; if it increments conditionally (stream compaction), note sequential index compaction cannot vectorize directly without prefix-sum/two-pass or masking
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s292.c:1:6: remark: assumed live-out-scalar blocker involving 'im1.019' (unknown location); analysis verdict: data-dependent or wrap-around array index; suggestion: loop-carried array index 'im1.019' blocks canonical bounds/vectorization: if it wraps from the previous iteration (e.g. im1=i), peel iteration 0 and index directly as i-1 / i-2; if it increments conditionally (stream compaction), note sequential index compaction cannot vectorize directly without prefix-sum/two-pass or masking
+
+[s3112] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s3112.c:5:17: remark: assumed fp-reorder blocker at line 5:17; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: floating-point reduction requires associative reordering (not semantics-preserving for arbitrary IEEE-754 inputs); either allow reassociation (e.g. fast-math/reduction pragma if tolerance permits) or use explicit multi-accumulator unrolling / pairwise tree reduction
+
+[s321] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s321.c:3:18: remark: assumed read-after-write dependence between store 'a' (line 3:18, earlier iteration) and load 'a[i-1]' (line 3:21, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: true self-recurrence on 'a': a temporary variable will NOT remove it; distribute any independent statements into a separate loop, or rewrite as a blocked prefix/scan
+
+[s322] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s322.c:3:18: remark: assumed read-after-write dependence between store 'a[i]' (line 3:18, earlier iteration) and load 'a[i - 1]' (line 3:27, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: true self-recurrence on 'a': a temporary variable will NOT remove it; distribute any independent statements into a separate loop, or rewrite as a blocked prefix/scan
+
+[s323] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s323.c:4:18: remark: assumed read-after-write dependence between store 'b[i]' (line 4:18, earlier iteration) and load 'b[i-1]' (line 3:20, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: cross-statement flow dependence (between lines 4 and 3): try loop distribution (split independent statements into separate loops) or reorder statements while buffering any anti-dependent read in a temporary; if part of a cycle, shift/peel the producer statement; independent store(s) safe to split out: 'a' (line 3:18)
+
+[s341] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s341.c:6:18: remark: assumed live-out-scalar blocker involving 'j.013' (line 6:18); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'j.013' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops
+
+[s342] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s342.c:6:18: remark: assumed live-out-scalar blocker involving 'j.013' (line 6:18); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'j.013' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops
+
+[s441] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s441.c:8:22: remark: assumed cost-model-branch blocker at 'a' (line 8:22); analysis verdict: conditional branch/store inside loop body defeats if-conversion or baseline cost model; suggestion: Clang often rejects a ternary select ('cond ? x : 0.0f') too -- for conditional accumulations ('+='), prefer multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') so LLVM emits unconditional fmul/fadd (caution: 0.0f * Inf yields NaN, so only use when operands are finite or guard explicitly when exact IEEE-754 NaN/Inf preservation is required); for independent statements, split them into separate loops
+
+[s443] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s443.c:3:17: remark: assumed cost-model-branch blocker at line 3:17; analysis verdict: multi-block control flow (if/else/goto) inside loop body increases vectorization cost; suggestion: for index-range branches ('i < mid'), split the loop into two branchless loops; for data-dependent conditional accumulations ('+='), use multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') instead of 'cond ? x : 0.0f' (caution: 0.0f * Inf yields NaN when exact IEEE-754 semantics must be preserved)
+
+[s453] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s453.c:5:15: remark: assumed fp-reorder blocker at line 5:15; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: replace repeated constant accumulation (e.g. s += 2.0f) with a direct closed-form expression from loop index 'i' (e.g. 2.0f * (i + 1))
+
+[s482] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s482.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index
+
+[s4117] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s4117.c:1:6: remark: assumed array-bounds blocker at line 0:0; analysis verdict: cannot identify array bounds; suggestion: loop-access analysis could not analyze memory bounds/strides: simplify subscript expressions (e.g. separate non-affine or halved loads such as c[i/2] into a precomputed buffer or split the loop by parity i=0,2,... and i=1,3,...)
+
+>> Coverage: 46/46
+
+================================================================================
+TSVC RESTORED-11 (-O3) (11 kernels)
+================================================================================
+
+[s311] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s311.c:4:13: remark: assumed fp-reorder blocker at line 4:13; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: floating-point reduction requires associative reordering (not semantics-preserving for arbitrary IEEE-754 inputs); either allow reassociation (e.g. fast-math/reduction pragma if tolerance permits) or use explicit multi-accumulator unrolling / pairwise tree reduction
+
+[s312] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s312.c:4:14: remark: assumed fp-reorder blocker at line 4:14; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: floating-point reduction requires associative reordering (not semantics-preserving for arbitrary IEEE-754 inputs); either allow reassociation (e.g. fast-math/reduction pragma if tolerance permits) or use explicit multi-accumulator unrolling / pairwise tree reduction
+
+[s313] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s313.c:4:13: remark: assumed fp-reorder blocker at line 4:13; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: floating-point reduction requires associative reordering (not semantics-preserving for arbitrary IEEE-754 inputs); either allow reassociation (e.g. fast-math/reduction pragma if tolerance permits) or use explicit multi-accumulator unrolling / pairwise tree reduction
+
+[s314] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s314.c:4:18: remark: assumed live-out-scalar blocker involving 'x.012' (line 4:18); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'x.012' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops
+
+[s315] (2 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s315.c:5:13: remark: assumed live-out-scalar blocker involving 'index.014' (line 5:13); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'index.014' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s315.c:5:18: remark: assumed live-out-scalar blocker involving 'x.013' (line 5:18); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'x.013' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops
+
+[s316] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s316.c:4:18: remark: assumed live-out-scalar blocker involving 'x.012' (line 4:18); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'x.012' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops
+
+[s3111] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s3111.c:4:13: remark: assumed cost-model-branch blocker at line 4:13; analysis verdict: conditional select inside loop body inhibits baseline vectorization cost model; suggestion: if the condition compares loop index 'i' against a threshold (e.g. i+1 < mid), split into two separate branchless loops; otherwise for conditional accumulations ('+='), use multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') (caution: 0.0f * Inf yields NaN when exact IEEE-754 semantics must be preserved)
+
+[s331] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s331.c:4:13: remark: assumed live-out-scalar blocker involving 'j.06' (line 4:13); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'j.06' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops
+
+[s352] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s352.c:4:19: remark: assumed live-out-scalar blocker involving 'dot.049' (line 4:19); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'dot.049' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops
+
+[s442] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s442.c:3:9: remark: assumed structural-switch blocker at line 3:9; analysis verdict: switch statement prevents loop vectorization; suggestion: replace the switch/goto dispatch with straight-line conditional arithmetic (ternary/if-else) or partition indices by case before vectorizing
+
+[s451] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s451.c:4:16: remark: assumed libcall blocker at line 4:16; analysis verdict: instruction cannot be vectorized; suggestion: math/library call 'sinf' lacks a vector ABI on this target; vectorization requires a target vector math library (e.g. libmvec/-mveclibabi) or an explicitly vectorizable polynomial approximation if tolerance permits
+
+>> Coverage: 11/11
+
+================================================================================
+HELDOUT-11 (-O3) (11 kernels)
+================================================================================
+
+[pb_trisolv] (2 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_trisolv.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_trisolv.c:7:18: remark: assumed unknown-direction dependence between load 'x[j]' (line 7:36, earlier iteration) and store 'x' (line 7:18, later iteration); distance: not a compile-time constant; analysis verdict: unknown (analysis could not prove safety); suggestion: the compiler could not prove the distance/direction (possible aliasing or indirect/non-affine index): simplify the index to an affine function of 'i' or separate the conflicting accesses into distinct loops
+
+[pb_bicg] (2 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_bicg.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_bicg.c:9:18: remark: assumed unknown-direction dependence between load 'q[i]' (line 9:20, earlier iteration) and store 'q[i]' (line 9:18, later iteration); distance: 0 element(s); analysis verdict: unknown (analysis could not prove safety); suggestion: the compiler could not prove the distance/direction (possible aliasing or indirect/non-affine index): simplify the index to an affine function of 'i' or separate the conflicting accesses into distinct loops; independent store(s) safe to split out: 's' (line 8:18)
+
+[pb_gesummv] (3 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_gesummv.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_gesummv.c:10:18: remark: assumed unknown-direction dependence between load 'y[i]' (line 10:42, earlier iteration) and store 'y[i]' (line 10:18, later iteration); distance: 0 element(s); analysis verdict: unknown (analysis could not prove safety); suggestion: the compiler could not prove the distance/direction (possible aliasing or indirect/non-affine index): simplify the index to an affine function of 'i' or separate the conflicting accesses into distinct loops
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_gesummv.c:9:20: remark: assumed unknown-direction dependence between load 'tmp[i]' (line 9:44, earlier iteration) and store 'tmp[i]' (line 9:20, later iteration); distance: 0 element(s); analysis verdict: unknown (analysis could not prove safety); suggestion: the compiler could not prove the distance/direction (possible aliasing or indirect/non-affine index): simplify the index to an affine function of 'i' or separate the conflicting accesses into distinct loops
+
+[pb_mvt] (3 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_mvt.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_mvt.c:6:27: remark: assumed fp-reorder blocker at line 6:27; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: floating-point reduction requires associative reordering (not semantics-preserving for arbitrary IEEE-754 inputs); either allow reassociation (e.g. fast-math/reduction pragma if tolerance permits) or use explicit multi-accumulator unrolling / pairwise tree reduction
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_mvt.c:9:27: remark: assumed fp-reorder blocker at line 9:27; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: floating-point reduction requires associative reordering (not semantics-preserving for arbitrary IEEE-754 inputs); either allow reassociation (e.g. fast-math/reduction pragma if tolerance permits) or use explicit multi-accumulator unrolling / pairwise tree reduction
+
+[pb_seidel2d] (5 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_seidel2d.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_seidel2d.c:7:30: remark: assumed read-after-write dependence between store 'A[i * N + j]' (line 7:30, earlier iteration) and load 'A[i * N + j - 1]' (line 8:35, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: cross-statement flow dependence (between lines 7 and 8): try loop distribution (split independent statements into separate loops) or reorder statements while buffering any anti-dependent read in a temporary; if part of a cycle, shift/peel the producer statement
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_seidel2d.c:7:30: remark: assumed read-after-write dependence between store 'A[i * N + j]' (line 7:30, earlier iteration) and load 'A[i * N + j - 1]' (line 8:35, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: cross-statement flow dependence (between lines 7 and 8): try loop distribution (split independent statements into separate loops) or reorder statements while buffering any anti-dependent read in a temporary; if part of a cycle, shift/peel the producer statement
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_seidel2d.c:7:30: remark: assumed read-after-write dependence between store 'A[i * N + j]' (line 7:30, earlier iteration) and load 'A[i * N + j - 1]' (line 8:35, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: cross-statement flow dependence (between lines 7 and 8): try loop distribution (split independent statements into separate loops) or reorder statements while buffering any anti-dependent read in a temporary; if part of a cycle, shift/peel the producer statement
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_seidel2d.c:7:30: remark: assumed read-after-write dependence between store 'A[i * N + j]' (line 7:30, earlier iteration) and load 'A[i * N + j - 1]' (line 8:35, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: cross-statement flow dependence (between lines 7 and 8): try loop distribution (split independent statements into separate loops) or reorder statements while buffering any anti-dependent read in a temporary; if part of a cycle, shift/peel the producer statement
+
+[pb_prefix_sum] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_prefix_sum.c:5:16: remark: assumed read-after-write dependence between store 'out[i]' (line 5:16, earlier iteration) and load 'out[i - 1]' (line 5:18, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: true self-recurrence on 'out': a temporary variable will NOT remove it; distribute any independent statements into a separate loop, or rewrite as a blocked prefix/scan
+
+[pb_relu_accum] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_relu_accum.c:4:18: remark: assumed cost-model-branch blocker at 'y' (line 4:18); analysis verdict: conditional branch/store inside loop body defeats if-conversion or baseline cost model; suggestion: Clang often rejects a ternary select ('cond ? x : 0.0f') too -- for conditional accumulations ('+='), prefer multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') so LLVM emits unconditional fmul/fadd (caution: 0.0f * Inf yields NaN, so only use when operands are finite or guard explicitly when exact IEEE-754 NaN/Inf preservation is required); for independent statements, split them into separate loops
+
+[pb_stencil_inplace] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_stencil_inplace.c:4:23: remark: assumed distributable-raw dependence between store 'a[i]' (line 3:14, earlier iteration) and load 'a[i - 1]' (line 4:23, later iteration); distance: 1 element(s); analysis verdict: forward, blocks store-to-load forwarding (distributable); suggestion: forward cross-statement dependence (blocks store-to-load forwarding, NOT an irreducible recurrence): split the store and load statements into separate loops so each vectorizes independently; IMPORTANT: preserve original values of array(s) both read and overwritten in this loop ('b') by copying into a temporary buffer before updating them, or running readers before writers; independent store(s) safe to split out: 'b' (line 4:14)
+
+[pb_hist_clamp] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_hist_clamp.c:6:18: remark: assumed cost-model-branch blocker at 'a[i]' (line 6:18); analysis verdict: conditional branch/store inside loop body defeats if-conversion or baseline cost model; suggestion: Clang often rejects a ternary select ('cond ? x : 0.0f') too -- for conditional accumulations ('+='), prefer multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') so LLVM emits unconditional fmul/fadd (caution: 0.0f * Inf yields NaN, so only use when operands are finite or guard explicitly when exact IEEE-754 NaN/Inf preservation is required); for independent statements, split them into separate loops
+
+[pb_stream_filter] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_stream_filter.c:5:18: remark: assumed live-out-scalar blocker involving 'k.016' (line 5:18); analysis verdict: data-dependent or wrap-around array index; suggestion: loop-carried array index 'k.016' blocks canonical bounds/vectorization: if it wraps from the previous iteration (e.g. im1=i), peel iteration 0 and index directly as i-1 / i-2; if it increments conditionally (stream compaction), note sequential index compaction cannot vectorize directly without prefix-sum/two-pass or masking
+
+[pb_cholesky_row] (4 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_cholesky_row.c:2:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_cholesky_row.c:8:30: remark: assumed unknown-direction dependence between load 'A[j * N + k]' (line 8:48, earlier iteration) and store 'A' (line 8:30, later iteration); distance: not a compile-time constant; analysis verdict: unknown (analysis could not prove safety); suggestion: the compiler could not prove the distance/direction (possible aliasing or indirect/non-affine index): simplify the index to an affine function of 'i' or separate the conflicting accesses into distinct loops
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_cholesky_row.c:8:30: remark: assumed unknown-direction dependence between load 'A[i * N + k]' (line 8:33, earlier iteration) and store 'A' (line 8:30, later iteration); distance: not a compile-time constant; analysis verdict: unknown (analysis could not prove safety); suggestion: the compiler could not prove the distance/direction (possible aliasing or indirect/non-affine index): simplify the index to an affine function of 'i' or separate the conflicting accesses into distinct loops
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_cholesky_row.c:13:26: remark: assumed unknown-direction dependence between load 'A[i * N + k]' (line 13:29, earlier iteration) and store 'A' (line 13:26, later iteration); distance: not a compile-time constant; analysis verdict: unknown (analysis could not prove safety); suggestion: the compiler could not prove the distance/direction (possible aliasing or indirect/non-affine index): simplify the index to an affine function of 'i' or separate the conflicting accesses into distinct loops
+
+>> Coverage: 11/11
+
+================================================================================
+TSVC NATIVE-HARD-43 (-O3 -march=native) (43 kernels)
+================================================================================
+
+[s1113] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s1113.c:3:18: remark: assumed unknown-direction dependence between load 'a[LEN/2]' (line 3:20, earlier iteration) and store 'a[i]' (line 3:18, later iteration); distance: not a compile-time constant; analysis verdict: unknown (analysis could not prove safety); suggestion: the compiler could not prove the distance/direction (possible aliasing or indirect/non-affine index): simplify the index to an affine function of 'i' or separate the conflicting accesses into distinct loops
+
+[s116] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s116.c:7:24: remark: assumed write-after-read dependence between load 'a[i + 5]' (line 7:24, earlier iteration) and store 'a[i]' (line 3:18, later iteration); distance: 5 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: false (anti) dependence: copy 'a[i + 5]' into a temporary or distribute/reorder statements before overwriting 'a[i]'
+
+[s123] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s123.c:5:14: remark: assumed live-out-scalar blocker involving 'j.036' (line 5:14); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'j.036' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops
+
+[s161] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s161.c:1:6: remark: assumed unknown-direction dependence between load 'c.pn' (line 0:0, earlier iteration) and store 'a.sink' (line 0:0, later iteration); distance: not a compile-time constant; analysis verdict: unknown (analysis could not prove safety); suggestion: the compiler could not prove the distance/direction (possible aliasing or indirect/non-affine index): simplify the index to an affine function of 'i' or separate the conflicting accesses into distinct loops
+
+[s1161] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s1161.c:1:6: remark: assumed unknown-direction dependence between load 'a[i]' (line 9:20, earlier iteration) and store 'a.sink' (line 0:0, later iteration); distance: not a compile-time constant; analysis verdict: unknown (analysis could not prove safety); suggestion: the compiler could not prove the distance/direction (possible aliasing or indirect/non-affine index): simplify the index to an affine function of 'i' or separate the conflicting accesses into distinct loops
+
+[s211] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s211.c:4:18: remark: assumed read-after-write dependence between store 'b[i]' (line 4:18, earlier iteration) and load 'b[i - 1]' (line 3:20, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: cross-statement flow dependence (between lines 4 and 3): try loop distribution (split independent statements into separate loops) or reorder statements while buffering any anti-dependent read in a temporary; if part of a cycle, shift/peel the producer statement; independent store(s) safe to split out: 'a' (line 3:18)
+
+[s212] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s212.c:4:21: remark: assumed write-after-read dependence between load 'a[i + 1]' (line 4:21, earlier iteration) and store 'a' (line 3:18, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: false (anti) dependence: copy 'a[i + 1]' into a temporary or distribute/reorder statements before overwriting 'a'
+
+[s1213] (2 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s1213.c:4:18: remark: assumed read-after-write dependence between store 'b[i]' (line 4:18, earlier iteration) and load 'b[i-1]' (line 3:20, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: cross-statement flow dependence (between lines 4 and 3): try loop distribution (split independent statements into separate loops) or reorder statements while buffering any anti-dependent read in a temporary; if part of a cycle, shift/peel the producer statement
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s1213.c:4:20: remark: assumed write-after-read dependence between load 'a[i+1]' (line 4:20, earlier iteration) and store 'a[i]' (line 3:18, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: false (anti) dependence: copy 'a[i+1]' into a temporary or distribute/reorder statements before overwriting 'a[i]'
+
+[s221] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s221.c:4:18: remark: assumed read-after-write dependence between store 'b[i]' (line 4:18, earlier iteration) and load 'b[i - 1]' (line 4:20, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: true self-recurrence on 'b': a temporary variable will NOT remove it; distribute any independent statements into a separate loop, or rewrite as a blocked prefix/scan; independent store(s) safe to split out: 'a' (line 3:18)
+
+[s222] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s222.c:4:18: remark: assumed read-after-write dependence between store 'e[i]' (line 4:18, earlier iteration) and load 'e[i - 1]' (line 4:20, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: true self-recurrence on 'e': a temporary variable will NOT remove it; distribute any independent statements into a separate loop, or rewrite as a blocked prefix/scan; independent store(s) safe to split out: 'a' (line 3:18)
+
+[s241] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s241.c:4:27: remark: assumed write-after-read dependence between load 'a[i+1]' (line 4:27, earlier iteration) and store 'a[i]' (line 3:18, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: false (anti) dependence: copy 'a[i+1]' into a temporary or distribute/reorder statements before overwriting 'a[i]'
+
+[s243] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s243.c:5:27: remark: assumed write-after-read dependence between load 'a[i+1]' (line 5:27, earlier iteration) and store 'a[i]' (line 3:18, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: false (anti) dependence: copy 'a[i+1]' into a temporary or distribute/reorder statements before overwriting 'a[i]'
+
+[s244] (2 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s244.c:5:29: remark: assumed write-after-read dependence between load 'a[i+1]' (line 5:29, earlier iteration) and store 'a[i]' (line 3:18, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: false (anti) dependence: copy 'a[i+1]' into a temporary or distribute/reorder statements before overwriting 'a[i]'
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s244.c:5:20: remark: assumed write-after-write dependence between store 'a[i+1]' (line 5:20, earlier iteration) and store 'a[i]' (line 3:18, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: output dependence on 'a': separate or buffer the conflicting writes so each element is written in one iteration per loop; independent store(s) safe to split out: 'b' (line 4:18)
+
+[s1244] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s1244.c:4:27: remark: assumed write-after-read dependence between load 'a[i+1]' (line 4:27, earlier iteration) and store 'a[i]' (line 3:18, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: false (anti) dependence: copy 'a[i+1]' into a temporary or distribute/reorder statements before overwriting 'a[i]'
+
+[s2251] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s2251.c:4:21: remark: assumed live-out-scalar blocker involving 's.025' (line 4:21); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 's.025' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops
+
+[s3251] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s3251.c:5:22: remark: assumed distributable-raw dependence between store 'a[i+1]' (line 3:20, earlier iteration) and load 'a[i]' (line 5:22, later iteration); distance: 1 element(s); analysis verdict: forward, blocks store-to-load forwarding (distributable); suggestion: forward cross-statement dependence (blocks store-to-load forwarding, NOT an irreducible recurrence): split the store and load statements into separate loops so each vectorizes independently; IMPORTANT: preserve original values of array(s) both read and overwritten in this loop ('b') by copying into a temporary buffer before updating them, or running readers before writers; independent store(s) safe to split out: 'b' (line 4:20), 'd' (line 5:20)
+
+[s254] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s254.c:1:6: remark: assumed live-out-scalar blocker involving 'x.0.in15' (line 0:0); analysis verdict: data-dependent or wrap-around array index; suggestion: loop-carried array index 'x.0.in15' blocks canonical bounds/vectorization: if it wraps from the previous iteration (e.g. im1=i), peel iteration 0 and index directly as i-1 / i-2; if it increments conditionally (stream compaction), note sequential index compaction cannot vectorize directly without prefix-sum/two-pass or masking
+
+[s255] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s255.c:1:6: remark: assumed live-out-scalar blocker involving 'x.0.in22' (line 0:0); analysis verdict: data-dependent or wrap-around array index; suggestion: loop-carried array index 'x.0.in22' blocks canonical bounds/vectorization: if it wraps from the previous iteration (e.g. im1=i), peel iteration 0 and index directly as i-1 / i-2; if it increments conditionally (stream compaction), note sequential index compaction cannot vectorize directly without prefix-sum/two-pass or masking
+
+[s261] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s261.c:7:18: remark: assumed read-after-write dependence between store 'c[i]' (line 7:18, earlier iteration) and load 'c[i-1]' (line 5:24, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: cross-statement flow dependence (between lines 7 and 5): try loop distribution (split independent statements into separate loops) or reorder statements while buffering any anti-dependent read in a temporary; if part of a cycle, shift/peel the producer statement; independent store(s) safe to split out: 'a' (line 5:18)
+
+[s277] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s277.c:11:24: remark: assumed read-after-write dependence between store 'b[i+1]' (line 11:24, earlier iteration) and load 'b[i]' (line 6:21, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: cross-statement flow dependence (between lines 11 and 6): try loop distribution (split independent statements into separate loops) or reorder statements while buffering any anti-dependent read in a temporary; if part of a cycle, shift/peel the producer statement; independent store(s) safe to split out: 'a' (line 9:22)
+
+[s281] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s281.c:5:18: remark: assumed unknown-direction dependence between load 'a[LEN-i-1]' (line 4:17, earlier iteration) and store 'a[i]' (line 5:18, later iteration); distance: not a compile-time constant; analysis verdict: unknown (analysis could not prove safety); suggestion: the compiler could not prove the distance/direction (possible aliasing or indirect/non-affine index): simplify the index to an affine function of 'i' or separate the conflicting accesses into distinct loops; independent store(s) safe to split out: 'b' (line 6:18)
+
+[s291] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s291.c:5:28: remark: assumed live-out-scalar blocker involving 'im1.012' (line 5:28); analysis verdict: data-dependent or wrap-around array index; suggestion: loop-carried array index 'im1.012' blocks canonical bounds/vectorization: if it wraps from the previous iteration (e.g. im1=i), peel iteration 0 and index directly as i-1 / i-2; if it increments conditionally (stream compaction), note sequential index compaction cannot vectorize directly without prefix-sum/two-pass or masking
+
+[s292] (2 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s292.c:6:37: remark: assumed live-out-scalar blocker involving 'im2.020' (line 6:37); analysis verdict: data-dependent or wrap-around array index; suggestion: loop-carried array index 'im2.020' blocks canonical bounds/vectorization: if it wraps from the previous iteration (e.g. im1=i), peel iteration 0 and index directly as i-1 / i-2; if it increments conditionally (stream compaction), note sequential index compaction cannot vectorize directly without prefix-sum/two-pass or masking
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s292.c:1:6: remark: assumed live-out-scalar blocker involving 'im1.019' (unknown location); analysis verdict: data-dependent or wrap-around array index; suggestion: loop-carried array index 'im1.019' blocks canonical bounds/vectorization: if it wraps from the previous iteration (e.g. im1=i), peel iteration 0 and index directly as i-1 / i-2; if it increments conditionally (stream compaction), note sequential index compaction cannot vectorize directly without prefix-sum/two-pass or masking
+
+[s3112] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s3112.c:5:17: remark: assumed fp-reorder blocker at line 5:17; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: floating-point reduction requires associative reordering (not semantics-preserving for arbitrary IEEE-754 inputs); either allow reassociation (e.g. fast-math/reduction pragma if tolerance permits) or use explicit multi-accumulator unrolling / pairwise tree reduction
+
+[s321] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s321.c:3:18: remark: assumed read-after-write dependence between store 'a' (line 3:18, earlier iteration) and load 'a[i-1]' (line 3:21, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: true self-recurrence on 'a': a temporary variable will NOT remove it; distribute any independent statements into a separate loop, or rewrite as a blocked prefix/scan
+
+[s322] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s322.c:3:18: remark: assumed read-after-write dependence between store 'a[i]' (line 3:18, earlier iteration) and load 'a[i - 1]' (line 3:27, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: true self-recurrence on 'a': a temporary variable will NOT remove it; distribute any independent statements into a separate loop, or rewrite as a blocked prefix/scan
+
+[s323] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s323.c:4:18: remark: assumed read-after-write dependence between store 'b[i]' (line 4:18, earlier iteration) and load 'b[i-1]' (line 3:20, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: cross-statement flow dependence (between lines 4 and 3): try loop distribution (split independent statements into separate loops) or reorder statements while buffering any anti-dependent read in a temporary; if part of a cycle, shift/peel the producer statement; independent store(s) safe to split out: 'a' (line 3:18)
+
+[s341] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s341.c:6:18: remark: assumed live-out-scalar blocker involving 'j.013' (line 6:18); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'j.013' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops
+
+[s342] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s342.c:6:18: remark: assumed live-out-scalar blocker involving 'j.013' (line 6:18); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'j.013' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops
+
+[s453] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s453.c:5:15: remark: assumed fp-reorder blocker at line 5:15; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: replace repeated constant accumulation (e.g. s += 2.0f) with a direct closed-form expression from loop index 'i' (e.g. 2.0f * (i + 1))
+
+[s482] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s482.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index
+
+[s4117] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_extracted/s4117.c:1:6: remark: assumed array-bounds blocker at line 0:0; analysis verdict: cannot identify array bounds; suggestion: loop-access analysis could not analyze memory bounds/strides: simplify subscript expressions (e.g. separate non-affine or halved loads such as c[i/2] into a precomputed buffer or split the loop by parity i=0,2,... and i=1,3,...)
+
+[s311] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s311.c:4:13: remark: assumed fp-reorder blocker at line 4:13; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: floating-point reduction requires associative reordering (not semantics-preserving for arbitrary IEEE-754 inputs); either allow reassociation (e.g. fast-math/reduction pragma if tolerance permits) or use explicit multi-accumulator unrolling / pairwise tree reduction
+
+[s312] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s312.c:4:14: remark: assumed fp-reorder blocker at line 4:14; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: floating-point reduction requires associative reordering (not semantics-preserving for arbitrary IEEE-754 inputs); either allow reassociation (e.g. fast-math/reduction pragma if tolerance permits) or use explicit multi-accumulator unrolling / pairwise tree reduction
+
+[s313] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s313.c:4:13: remark: assumed fp-reorder blocker at line 4:13; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: floating-point reduction requires associative reordering (not semantics-preserving for arbitrary IEEE-754 inputs); either allow reassociation (e.g. fast-math/reduction pragma if tolerance permits) or use explicit multi-accumulator unrolling / pairwise tree reduction
+
+[s314] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s314.c:4:18: remark: assumed live-out-scalar blocker involving 'x.012' (line 4:18); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'x.012' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops
+
+[s315] (2 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s315.c:5:13: remark: assumed live-out-scalar blocker involving 'index.014' (line 5:13); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'index.014' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s315.c:5:18: remark: assumed live-out-scalar blocker involving 'x.013' (line 5:18); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'x.013' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops
+
+[s316] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s316.c:4:18: remark: assumed live-out-scalar blocker involving 'x.012' (line 4:18); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'x.012' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops
+
+[s3111] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s3111.c:4:13: remark: assumed cost-model-branch blocker at line 4:13; analysis verdict: conditional select inside loop body inhibits baseline vectorization cost model; suggestion: if the condition compares loop index 'i' against a threshold (e.g. i+1 < mid), split into two separate branchless loops; otherwise for conditional accumulations ('+='), use multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') (caution: 0.0f * Inf yields NaN when exact IEEE-754 semantics must be preserved)
+
+[s331] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s331.c:4:13: remark: assumed live-out-scalar blocker involving 'j.06' (line 4:13); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'j.06' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops
+
+[s352] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s352.c:4:19: remark: assumed live-out-scalar blocker involving 'dot.049' (line 4:19); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'dot.049' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops
+
+[s442] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s442.c:3:9: remark: assumed structural-switch blocker at line 3:9; analysis verdict: switch statement prevents loop vectorization; suggestion: replace the switch/goto dispatch with straight-line conditional arithmetic (ternary/if-else) or partition indices by case before vectorizing
+
+[s451] (1 remark(s))
+  /mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s451.c:4:16: remark: assumed libcall blocker at line 4:16; analysis verdict: instruction cannot be vectorized; suggestion: math/library call 'sinf' lacks a vector ABI on this target; vectorization requires a target vector math library (e.g. libmvec/-mveclibabi) or an explicitly vectorizable polynomial approximation if tolerance permits
+
+>> Coverage: 43/43

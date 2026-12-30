@@ -310,26 +310,98 @@ static bool isUsedOutsideLoop(PHINode &PN, Loop *L) {
   return false;
 }
 
-// Returns true if PN participates in a simple associative float/int reduction.
+// Returns true if PN participates in a simple associative float/int reduction,
+// including LLVM's fused llvm.fmuladd/minnum/maxnum intrinsics (s313, s314,
+// s316) and unrolled associative reduction chains (s352).
+static bool feedsPHI(Value *V, PHINode *Target, Loop *L,
+                     SmallPtrSetImpl<Value *> &Visited, unsigned Depth = 0) {
+  if (Depth > 12 || !V)
+    return false;
+  if (V == Target)
+    return true;
+  if (!Visited.insert(V).second)
+    return false;
+  auto *I = dyn_cast<Instruction>(V);
+  if (!I || !L->contains(I->getParent()))
+    return false;
+  if (auto *BO = dyn_cast<BinaryOperator>(I)) {
+    auto Op = BO->getOpcode();
+    if (Op == Instruction::Add || Op == Instruction::Mul ||
+        Op == Instruction::FAdd || Op == Instruction::FMul ||
+        Op == Instruction::Or || Op == Instruction::And ||
+        Op == Instruction::Xor) {
+      return feedsPHI(BO->getOperand(0), Target, L, Visited, Depth + 1) ||
+             feedsPHI(BO->getOperand(1), Target, L, Visited, Depth + 1);
+    }
+  }
+  if (auto *II = dyn_cast<IntrinsicInst>(I)) {
+    Intrinsic::ID ID = II->getIntrinsicID();
+    if (ID == Intrinsic::fmuladd || ID == Intrinsic::fma)
+      return feedsPHI(II->getArgOperand(2), Target, L, Visited, Depth + 1);
+    if (ID == Intrinsic::minnum || ID == Intrinsic::maxnum ||
+        ID == Intrinsic::minimum || ID == Intrinsic::maximum) {
+      return feedsPHI(II->getArgOperand(0), Target, L, Visited, Depth + 1) ||
+             feedsPHI(II->getArgOperand(1), Target, L, Visited, Depth + 1);
+    }
+  }
+  if (auto *SI = dyn_cast<SelectInst>(I)) {
+    return feedsPHI(SI->getTrueValue(), Target, L, Visited, Depth + 1) ||
+           feedsPHI(SI->getFalseValue(), Target, L, Visited, Depth + 1);
+  }
+  return false;
+}
+
 static bool isSimpleReductionPHI(PHINode &PN, Loop *L) {
   if (PN.getNumIncomingValues() != 2)
     return false;
   Value *BackVal = PN.getIncomingValueForBlock(L->getLoopLatch());
   if (!BackVal)
     return false;
-  auto *BO = dyn_cast<BinaryOperator>(BackVal);
-  if (!BO)
+  if (auto *BO = dyn_cast<BinaryOperator>(BackVal)) {
+    auto Op = BO->getOpcode();
+    bool IsRedOp = (Op == Instruction::Add || Op == Instruction::Mul ||
+                    Op == Instruction::FAdd || Op == Instruction::FMul ||
+                    Op == Instruction::Or || Op == Instruction::And ||
+                    Op == Instruction::Xor);
+    if (IsRedOp && (BO->getOperand(0) == &PN || BO->getOperand(1) == &PN))
+      return true;
+  }
+  if (auto *II = dyn_cast<IntrinsicInst>(BackVal)) {
+    Intrinsic::ID ID = II->getIntrinsicID();
+    if ((ID == Intrinsic::fmuladd || ID == Intrinsic::fma) &&
+        II->getArgOperand(2) == &PN)
+      return true;
+    if ((ID == Intrinsic::minnum || ID == Intrinsic::maxnum ||
+         ID == Intrinsic::minimum || ID == Intrinsic::maximum) &&
+        (II->getArgOperand(0) == &PN || II->getArgOperand(1) == &PN))
+      return true;
+  }
+  // Unrolled associative chain (e.g., s352 dot product unrolled by 5).
+  SmallPtrSet<Value *, 16> Visited;
+  if (PN.getType()->isFloatingPointTy() && feedsPHI(BackVal, &PN, L, Visited)) {
+    if (auto *BO = dyn_cast<BinaryOperator>(BackVal)) {
+      auto Op = BO->getOpcode();
+      if (Op == Instruction::FAdd || Op == Instruction::FMul)
+        return true;
+    }
+  }
+  return false;
+}
+
+static bool isConstantStepFPAccum(PHINode &PN, Loop *L) {
+  BasicBlock *Latch = L->getLoopLatch();
+  if (!Latch)
     return false;
-  auto Op = BO->getOpcode();
-  bool IsRedOp = (Op == Instruction::Add || Op == Instruction::Mul ||
-                  Op == Instruction::FAdd || Op == Instruction::FMul ||
-                  Op == Instruction::Or || Op == Instruction::And ||
-                  Op == Instruction::Xor);
-  if (!IsRedOp)
-    return false;
-  if (BO->getOperand(0) != &PN && BO->getOperand(1) != &PN)
-    return false;
-  return true;
+  Value *BackVal = PN.getIncomingValueForBlock(Latch);
+  if (auto *BO = dyn_cast<BinaryOperator>(BackVal)) {
+    if (BO->getOpcode() == Instruction::FAdd || BO->getOpcode() == Instruction::FMul) {
+      Value *Other = (BO->getOperand(0) == &PN) ? BO->getOperand(1)
+                    : (BO->getOperand(1) == &PN) ? BO->getOperand(0)
+                                                 : nullptr;
+      return Other && isa<ConstantFP>(Other);
+    }
+  }
+  return false;
 }
 
 // Emit a diagnostic if a loop contains conditional stores or non-trivial
@@ -342,6 +414,7 @@ struct LoopStructureInfo {
   bool HasMultiBlockBranch = false;
   bool HasNonUnitOrCoupledStride = false;
   bool HasOrderedFPAccum = false;
+  bool HasConstStepFPAccum = false;
   bool HasNonVecCall = false;
   Instruction *SwitchInstPtr = nullptr;
   Instruction *ExitInstPtr = nullptr;
@@ -475,15 +548,25 @@ static LoopStructureInfo inspectStructure(Loop *L, ScalarEvolution &SE) {
 
   if (Header && Latch) {
     for (PHINode &PN : Header->phis()) {
-      if (isSimpleReductionPHI(PN, L)) {
+      if (isSimpleReductionPHI(PN, L) && PN.getType()->isFloatingPointTy()) {
         Value *BackVal = PN.getIncomingValueForBlock(Latch);
-        if (auto *BO = dyn_cast<BinaryOperator>(BackVal)) {
-          if ((BO->getOpcode() == Instruction::FAdd ||
-               BO->getOpcode() == Instruction::FMul) &&
-              !BO->hasAllowReassoc()) {
+        if (auto *I = dyn_cast<Instruction>(BackVal)) {
+          bool NeedsFastMath = false;
+          if (auto *BO = dyn_cast<BinaryOperator>(I)) {
+            NeedsFastMath = (BO->getOpcode() == Instruction::FAdd ||
+                             BO->getOpcode() == Instruction::FMul) &&
+                            !BO->hasAllowReassoc();
+          } else if (auto *II = dyn_cast<IntrinsicInst>(I)) {
+            Intrinsic::ID ID = II->getIntrinsicID();
+            NeedsFastMath = (ID == Intrinsic::fmuladd || ID == Intrinsic::fma) &&
+                            !II->hasAllowReassoc();
+          }
+          if (NeedsFastMath) {
             Info.HasOrderedFPAccum = true;
+            if (isConstantStepFPAccum(PN, L))
+              Info.HasConstStepFPAccum = true;
             if (!Info.FPAccumInstPtr)
-              Info.FPAccumInstPtr = BO;
+              Info.FPAccumInstPtr = I;
           }
         }
       }
@@ -820,12 +903,42 @@ struct PreciseRemarksPass : PassInfoMixin<PreciseRemarksPass> {
         Instruction *LocInst = Anchor;
         const char *Kind = "array-bounds";
         std::string Sug;
+        // Detect non-vectorizable math/libcall instructions accurately (e.g. s451 sinf/cosf)
+        // before falling back to generic array-bounds advice.
+        CallBase *FoundCall = nullptr;
+        for (BasicBlock *BB : L->blocks()) {
+          for (Instruction &I : *BB) {
+            if (auto *CB = dyn_cast<CallBase>(&I)) {
+              if (!isa<IntrinsicInst>(CB) ||
+                  CB->getCalledFunction() &&
+                  (CB->getCalledFunction()->getName().starts_with("llvm.sin") ||
+                   CB->getCalledFunction()->getName().starts_with("llvm.cos") ||
+                   CB->getCalledFunction()->getName().starts_with("llvm.exp") ||
+                   CB->getCalledFunction()->getName().starts_with("llvm.log") ||
+                   CB->getCalledFunction()->getName().starts_with("llvm.pow"))) {
+                FoundCall = CB;
+                break;
+              }
+            }
+          }
+          if (FoundCall) break;
+        }
         if (Msg.find("number of loop iterations") != std::string::npos) {
           Kind = "early-exit";
           Sug = "early exit / non-countable trip count prevents vectorization: "
                 "split into a scalar search loop that finds the first exit "
                 "index (break condition) and a countable vectorizable loop "
                 "operating up to that index";
+        } else if (FoundCall && Msg.find("instruction cannot be vectorized") != std::string::npos) {
+          Kind = "libcall";
+          LocInst = FoundCall;
+          StringRef Callee = FoundCall->getCalledFunction()
+                                 ? FoundCall->getCalledFunction()->getName()
+                                 : StringRef("<call>");
+          Sug = "math/library call '" + Callee.str() +
+                "' lacks a vector ABI on this target; vectorization requires "
+                "a target vector math library (e.g. libmvec/-mveclibabi) or "
+                "an explicitly vectorizable polynomial approximation if tolerance permits";
         } else {
           Sug = "loop-access analysis could not analyze memory bounds/strides: "
                 "simplify subscript expressions (e.g. separate non-affine or "
@@ -865,11 +978,13 @@ struct PreciseRemarksPass : PassInfoMixin<PreciseRemarksPass> {
           << where(SI.CondStoreInstPtr)
           << "); analysis verdict: conditional branch/store inside loop body "
              "defeats if-conversion or baseline cost model; suggestion: Clang "
-             "often rejects a ternary select ('cond ? x : 0.0f') too — for "
+             "often rejects a ternary select ('cond ? x : 0.0f') too -- for "
              "conditional accumulations ('+='), prefer multiplicative masking "
              "('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') so LLVM "
-             "emits unconditional fmul/fadd; for independent statements, split "
-             "them into separate loops";
+             "emits unconditional fmul/fadd (caution: 0.0f * Inf yields NaN, so "
+             "only use when operands are finite or guard explicitly when exact "
+             "IEEE-754 NaN/Inf preservation is required); for independent "
+             "statements, split them into separate loops";
         ORE.emit(R);
         ++Emitted;
       }
@@ -883,7 +998,9 @@ struct PreciseRemarksPass : PassInfoMixin<PreciseRemarksPass> {
              "index-range branches ('i < mid'), split the loop into two "
              "branchless loops; for data-dependent conditional accumulations "
              "('+='), use multiplicative masking ('float m = (cond) ? 1.0f : "
-             "0.0f; a[i] += m * expr;') instead of 'cond ? x : 0.0f'";
+             "0.0f; a[i] += m * expr;') instead of 'cond ? x : 0.0f' "
+             "(caution: 0.0f * Inf yields NaN when exact IEEE-754 semantics "
+             "must be preserved)";
         ORE.emit(R);
         ++Emitted;
       }
@@ -897,18 +1014,28 @@ struct PreciseRemarksPass : PassInfoMixin<PreciseRemarksPass> {
              "condition compares loop index 'i' against a threshold (e.g. "
              "i+1 < mid), split into two separate branchless loops; otherwise "
              "for conditional accumulations ('+='), use multiplicative masking "
-             "('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;')";
+             "('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') "
+             "(caution: 0.0f * Inf yields NaN when exact IEEE-754 semantics "
+             "must be preserved)";
         ORE.emit(R);
         ++Emitted;
       }
       if (Emitted == 0 && SI.HasOrderedFPAccum && SI.FPAccumInstPtr) {
         OptimizationRemarkAnalysis R(DEBUG_TYPE, "OrderedFP",
                                      SI.FPAccumInstPtr);
+        std::string FPAdvice =
+            SI.HasConstStepFPAccum
+                ? "replace repeated constant accumulation (e.g. s += 2.0f) "
+                  "with a direct closed-form expression from loop index 'i' "
+                  "(e.g. 2.0f * (i + 1))"
+                : "floating-point reduction requires associative reordering "
+                  "(not semantics-preserving for arbitrary IEEE-754 inputs); "
+                  "either allow reassociation (e.g. fast-math/reduction pragma "
+                  "if tolerance permits) or use explicit multi-accumulator "
+                  "unrolling / pairwise tree reduction";
         R << "assumed fp-reorder blocker at " << where(SI.FPAccumInstPtr)
           << "; analysis verdict: ordered floating-point accumulation blocks "
-             "reassociation without fast-math; suggestion: replace repeated "
-             "constant accumulation (e.g. s += 2.0f) with a direct closed-form "
-             "expression from loop index 'i' (e.g. 2.0f * (i + 1))";
+             "reassociation without fast-math; suggestion: " << FPAdvice;
         ORE.emit(R);
         ++Emitted;
       }

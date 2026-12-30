@@ -1,0 +1,1083 @@
+[
+  {
+    "name": "s1113",
+    "file": "data/tsvc_extracted/s1113.c",
+    "func": "s1113",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "unknown-direction",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s116",
+    "file": "data/tsvc_extracted/s116.c",
+    "func": "s116",
+    "arrays": [
+      "a"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "write-after-read",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s123",
+    "file": "data/tsvc_extracted/s123.c",
+    "func": "s123",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "live-out-scalar",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s124",
+    "file": "data/tsvc_extracted/s124.c",
+    "func": "s124",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s128",
+    "file": "data/tsvc_extracted/s128.c",
+    "func": "s128",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-stride",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s161",
+    "file": "data/tsvc_extracted/s161.c",
+    "func": "s161",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "unknown-direction",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s1161",
+    "file": "data/tsvc_extracted/s1161.c",
+    "func": "s1161",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "unknown-direction",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s211",
+    "file": "data/tsvc_extracted/s211.c",
+    "func": "s211",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 2,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "read-after-write",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s212",
+    "file": "data/tsvc_extracted/s212.c",
+    "func": "s212",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 1,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "write-after-read",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s1213",
+    "file": "data/tsvc_extracted/s1213.c",
+    "func": "s1213",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 2,
+    "compiler_pass_remark_count": 2,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "read-after-write",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s221",
+    "file": "data/tsvc_extracted/s221.c",
+    "func": "s221",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 1,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "read-after-write",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s222",
+    "file": "data/tsvc_extracted/s222.c",
+    "func": "s222",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 2,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "read-after-write",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s241",
+    "file": "data/tsvc_extracted/s241.c",
+    "func": "s241",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 1,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "write-after-read",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s243",
+    "file": "data/tsvc_extracted/s243.c",
+    "func": "s243",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 2,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "write-after-read",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s244",
+    "file": "data/tsvc_extracted/s244.c",
+    "func": "s244",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 2,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "write-after-read",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s1244",
+    "file": "data/tsvc_extracted/s1244.c",
+    "func": "s1244",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 1,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "write-after-read",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s2251",
+    "file": "data/tsvc_extracted/s2251.c",
+    "func": "s2251",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "live-out-scalar",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s3251",
+    "file": "data/tsvc_extracted/s3251.c",
+    "func": "s3251",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 1,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "distributable-raw",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s253",
+    "file": "data/tsvc_extracted/s253.c",
+    "func": "s253",
+    "arrays": [
+      "c",
+      "a",
+      "b",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s254",
+    "file": "data/tsvc_extracted/s254.c",
+    "func": "s254",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "live-out-scalar",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s255",
+    "file": "data/tsvc_extracted/s255.c",
+    "func": "s255",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "live-out-scalar",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s261",
+    "file": "data/tsvc_extracted/s261.c",
+    "func": "s261",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "read-after-write",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s271",
+    "file": "data/tsvc_extracted/s271.c",
+    "func": "s271",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s273",
+    "file": "data/tsvc_extracted/s273.c",
+    "func": "s273",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s274",
+    "file": "data/tsvc_extracted/s274.c",
+    "func": "s274",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s276",
+    "file": "data/tsvc_extracted/s276.c",
+    "func": "s276",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s277",
+    "file": "data/tsvc_extracted/s277.c",
+    "func": "s277",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 1,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "read-after-write",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s278",
+    "file": "data/tsvc_extracted/s278.c",
+    "func": "s278",
+    "arrays": [
+      "b",
+      "a",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s279",
+    "file": "data/tsvc_extracted/s279.c",
+    "func": "s279",
+    "arrays": [
+      "b",
+      "a",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s1279",
+    "file": "data/tsvc_extracted/s1279.c",
+    "func": "s1279",
+    "arrays": [
+      "c",
+      "a",
+      "b",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s2711",
+    "file": "data/tsvc_extracted/s2711.c",
+    "func": "s2711",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s2712",
+    "file": "data/tsvc_extracted/s2712.c",
+    "func": "s2712",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s281",
+    "file": "data/tsvc_extracted/s281.c",
+    "func": "s281",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "unknown-direction",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s291",
+    "file": "data/tsvc_extracted/s291.c",
+    "func": "s291",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "live-out-scalar",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s292",
+    "file": "data/tsvc_extracted/s292.c",
+    "func": "s292",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "live-out-scalar",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s3112",
+    "file": "data/tsvc_extracted/s3112.c",
+    "func": "s3112",
+    "arrays": [
+      "b",
+      "a"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "fp-reorder",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s321",
+    "file": "data/tsvc_extracted/s321.c",
+    "func": "s321",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 1,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "read-after-write",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s322",
+    "file": "data/tsvc_extracted/s322.c",
+    "func": "s322",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 2,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "read-after-write",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s323",
+    "file": "data/tsvc_extracted/s323.c",
+    "func": "s323",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 1,
+    "compiler_pass_remark_count": 1,
+    "role": "hard_evidence",
+    "has_dependence_remark": true,
+    "dependence_kind": "read-after-write",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s341",
+    "file": "data/tsvc_extracted/s341.c",
+    "func": "s341",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "live-out-scalar",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s342",
+    "file": "data/tsvc_extracted/s342.c",
+    "func": "s342",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "live-out-scalar",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s441",
+    "file": "data/tsvc_extracted/s441.c",
+    "func": "s441",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s443",
+    "file": "data/tsvc_extracted/s443.c",
+    "func": "s443",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s453",
+    "file": "data/tsvc_extracted/s453.c",
+    "func": "s453",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "fp-reorder",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s482",
+    "file": "data/tsvc_extracted/s482.c",
+    "func": "s482",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "early-exit",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s4117",
+    "file": "data/tsvc_extracted/s4117.c",
+    "func": "s4117",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "array-bounds",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s311",
+    "file": "data/tsvc_restored/s311.c",
+    "func": "s311",
+    "arrays": [
+      "a"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "vec_o3": false,
+    "vec_native": false,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s311.c:4:13: remark: assumed fp-reorder blocker at line 4:13; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: floating-point reduction requires associative reordering (not semantics-preserving for arbitrary IEEE-754 inputs); either allow reassociation (e.g. fast-math/reduction pragma if tolerance permits) or use explicit multi-accumulator unrolling / pairwise tree reduction",
+    "remark_native": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s311.c:4:13: remark: assumed fp-reorder blocker at line 4:13; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: floating-point reduction requires associative reordering (not semantics-preserving for arbitrary IEEE-754 inputs); either allow reassociation (e.g. fast-math/reduction pragma if tolerance permits) or use explicit multi-accumulator unrolling / pairwise tree reduction"
+  },
+  {
+    "name": "s312",
+    "file": "data/tsvc_restored/s312.c",
+    "func": "s312",
+    "arrays": [
+      "a"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "vec_o3": false,
+    "vec_native": false,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s312.c:4:14: remark: assumed fp-reorder blocker at line 4:14; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: floating-point reduction requires associative reordering (not semantics-preserving for arbitrary IEEE-754 inputs); either allow reassociation (e.g. fast-math/reduction pragma if tolerance permits) or use explicit multi-accumulator unrolling / pairwise tree reduction",
+    "remark_native": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s312.c:4:14: remark: assumed fp-reorder blocker at line 4:14; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: floating-point reduction requires associative reordering (not semantics-preserving for arbitrary IEEE-754 inputs); either allow reassociation (e.g. fast-math/reduction pragma if tolerance permits) or use explicit multi-accumulator unrolling / pairwise tree reduction"
+  },
+  {
+    "name": "s313",
+    "file": "data/tsvc_restored/s313.c",
+    "func": "s313",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "vec_o3": false,
+    "vec_native": false,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s313.c:4:13: remark: assumed fp-reorder blocker at line 4:13; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: floating-point reduction requires associative reordering (not semantics-preserving for arbitrary IEEE-754 inputs); either allow reassociation (e.g. fast-math/reduction pragma if tolerance permits) or use explicit multi-accumulator unrolling / pairwise tree reduction",
+    "remark_native": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s313.c:4:13: remark: assumed fp-reorder blocker at line 4:13; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: floating-point reduction requires associative reordering (not semantics-preserving for arbitrary IEEE-754 inputs); either allow reassociation (e.g. fast-math/reduction pragma if tolerance permits) or use explicit multi-accumulator unrolling / pairwise tree reduction"
+  },
+  {
+    "name": "s314",
+    "file": "data/tsvc_restored/s314.c",
+    "func": "s314",
+    "arrays": [
+      "a"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "vec_o3": false,
+    "vec_native": false,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s314.c:4:18: remark: assumed live-out-scalar blocker involving 'x.012' (line 4:18); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'x.012' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops",
+    "remark_native": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s314.c:4:18: remark: assumed live-out-scalar blocker involving 'x.012' (line 4:18); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'x.012' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops"
+  },
+  {
+    "name": "s315",
+    "file": "data/tsvc_restored/s315.c",
+    "func": "s315",
+    "arrays": [
+      "a"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "vec_o3": false,
+    "vec_native": false,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s315.c:5:13: remark: assumed live-out-scalar blocker involving 'index.014' (line 5:13); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'index.014' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops",
+    "remark_native": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s315.c:5:13: remark: assumed live-out-scalar blocker involving 'index.014' (line 5:13); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'index.014' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops"
+  },
+  {
+    "name": "s316",
+    "file": "data/tsvc_restored/s316.c",
+    "func": "s316",
+    "arrays": [
+      "a"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "vec_o3": false,
+    "vec_native": false,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s316.c:4:18: remark: assumed live-out-scalar blocker involving 'x.012' (line 4:18); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'x.012' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops",
+    "remark_native": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s316.c:4:18: remark: assumed live-out-scalar blocker involving 'x.012' (line 4:18); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'x.012' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops"
+  },
+  {
+    "name": "s3111",
+    "file": "data/tsvc_restored/s3111.c",
+    "func": "s3111",
+    "arrays": [
+      "a"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "vec_o3": false,
+    "vec_native": false,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s3111.c:4:13: remark: assumed cost-model-branch blocker at line 4:13; analysis verdict: conditional select inside loop body inhibits baseline vectorization cost model; suggestion: if the condition compares loop index 'i' against a threshold (e.g. i+1 < mid), split into two separate branchless loops; otherwise for conditional accumulations ('+='), use multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') (caution: 0.0f * Inf yields NaN when exact IEEE-754 semantics must be preserved)",
+    "remark_native": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s3111.c:4:13: remark: assumed cost-model-branch blocker at line 4:13; analysis verdict: conditional select inside loop body inhibits baseline vectorization cost model; suggestion: if the condition compares loop index 'i' against a threshold (e.g. i+1 < mid), split into two separate branchless loops; otherwise for conditional accumulations ('+='), use multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') (caution: 0.0f * Inf yields NaN when exact IEEE-754 semantics must be preserved)"
+  },
+  {
+    "name": "s331",
+    "file": "data/tsvc_restored/s331.c",
+    "func": "s331",
+    "arrays": [
+      "a"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "vec_o3": false,
+    "vec_native": false,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s331.c:4:13: remark: assumed live-out-scalar blocker involving 'j.06' (line 4:13); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'j.06' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops",
+    "remark_native": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s331.c:4:13: remark: assumed live-out-scalar blocker involving 'j.06' (line 4:13); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'j.06' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops"
+  },
+  {
+    "name": "s352",
+    "file": "data/tsvc_restored/s352.c",
+    "func": "s352",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "vec_o3": false,
+    "vec_native": false,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s352.c:4:19: remark: assumed live-out-scalar blocker involving 'dot.049' (line 4:19); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'dot.049' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops",
+    "remark_native": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s352.c:4:19: remark: assumed live-out-scalar blocker involving 'dot.049' (line 4:19); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'dot.049' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops"
+  },
+  {
+    "name": "s442",
+    "file": "data/tsvc_restored/s442.c",
+    "func": "s442",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "int_arrays": [
+      "indx"
+    ],
+    "return_type": "void",
+    "length": 1000,
+    "vec_o3": false,
+    "vec_native": false,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s442.c:3:9: remark: assumed structural-switch blocker at line 3:9; analysis verdict: switch statement prevents loop vectorization; suggestion: replace the switch/goto dispatch with straight-line conditional arithmetic (ternary/if-else) or partition indices by case before vectorizing",
+    "remark_native": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s442.c:3:9: remark: assumed structural-switch blocker at line 3:9; analysis verdict: switch statement prevents loop vectorization; suggestion: replace the switch/goto dispatch with straight-line conditional arithmetic (ternary/if-else) or partition indices by case before vectorizing"
+  },
+  {
+    "name": "s451",
+    "file": "data/tsvc_restored/s451.c",
+    "func": "s451",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "vec_o3": false,
+    "vec_native": false,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s451.c:4:16: remark: assumed libcall blocker at line 4:16; analysis verdict: instruction cannot be vectorized; suggestion: math/library call 'sinf' lacks a vector ABI on this target; vectorization requires a target vector math library (e.g. libmvec/-mveclibabi) or an explicitly vectorizable polynomial approximation if tolerance permits",
+    "remark_native": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s451.c:4:16: remark: assumed libcall blocker at line 4:16; analysis verdict: instruction cannot be vectorized; suggestion: math/library call 'sinf' lacks a vector ABI on this target; vectorization requires a target vector math library (e.g. libmvec/-mveclibabi) or an explicitly vectorizable polynomial approximation if tolerance permits"
+  }
+]

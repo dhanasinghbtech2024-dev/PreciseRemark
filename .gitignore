@@ -7,11 +7,19 @@ results/generated_v2/
 results/generated_v3/
 results/generated_31lite/
 results/generated_pilot_v2/
+results/generated_ablation/
+results/generated_heldout/
+results/generated_native43/
 results/remarks*.txt
 results/*.csv
 !results/results_hard46_v2.csv
 !results/results_hard46_v3_comp.csv
 !results/results_hard46_31lite_v3.csv
+!results/results_ablation_v4.csv
+!results/results_heldout11_v4.csv
+!results/results_native43_v4.csv
+!results/strict_and_speedup_v3.csv
+!results/remark_accuracy_manual_audit.csv
 results/*.bin
 results/*.exe
 

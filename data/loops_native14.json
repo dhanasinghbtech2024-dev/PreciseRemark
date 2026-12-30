@@ -1,0 +1,285 @@
+[
+  {
+    "name": "s124",
+    "file": "data/tsvc_extracted/s124.c",
+    "func": "s124",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s128",
+    "file": "data/tsvc_extracted/s128.c",
+    "func": "s128",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-stride",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s253",
+    "file": "data/tsvc_extracted/s253.c",
+    "func": "s253",
+    "arrays": [
+      "c",
+      "a",
+      "b",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s271",
+    "file": "data/tsvc_extracted/s271.c",
+    "func": "s271",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s273",
+    "file": "data/tsvc_extracted/s273.c",
+    "func": "s273",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s274",
+    "file": "data/tsvc_extracted/s274.c",
+    "func": "s274",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s276",
+    "file": "data/tsvc_extracted/s276.c",
+    "func": "s276",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s278",
+    "file": "data/tsvc_extracted/s278.c",
+    "func": "s278",
+    "arrays": [
+      "b",
+      "a",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s279",
+    "file": "data/tsvc_extracted/s279.c",
+    "func": "s279",
+    "arrays": [
+      "b",
+      "a",
+      "c",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s1279",
+    "file": "data/tsvc_extracted/s1279.c",
+    "func": "s1279",
+    "arrays": [
+      "c",
+      "a",
+      "b",
+      "d",
+      "e"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s2711",
+    "file": "data/tsvc_extracted/s2711.c",
+    "func": "s2711",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s2712",
+    "file": "data/tsvc_extracted/s2712.c",
+    "func": "s2712",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s441",
+    "file": "data/tsvc_extracted/s441.c",
+    "func": "s441",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  },
+  {
+    "name": "s443",
+    "file": "data/tsvc_extracted/s443.c",
+    "func": "s443",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "length": 1000,
+    "baseline_vectorizes": false,
+    "python_remark_count": 0,
+    "compiler_pass_remark_count": 0,
+    "role": "hard_evidence",
+    "has_dependence_remark": false,
+    "dependence_kind": "cost-model-branch",
+    "int_arrays": [],
+    "return_type": "void"
+  }
+]

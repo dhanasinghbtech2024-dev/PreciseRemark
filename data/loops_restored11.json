@@ -1,0 +1,177 @@
+[
+  {
+    "name": "s311",
+    "file": "data/tsvc_restored/s311.c",
+    "func": "s311",
+    "arrays": [
+      "a"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "vec_o3": false,
+    "vec_native": false,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s311.c:4:13: remark: assumed fp-reorder blocker at line 4:13; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: floating-point reduction requires associative reordering (not semantics-preserving for arbitrary IEEE-754 inputs); either allow reassociation (e.g. fast-math/reduction pragma if tolerance permits) or use explicit multi-accumulator unrolling / pairwise tree reduction",
+    "remark_native": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s311.c:4:13: remark: assumed fp-reorder blocker at line 4:13; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: floating-point reduction requires associative reordering (not semantics-preserving for arbitrary IEEE-754 inputs); either allow reassociation (e.g. fast-math/reduction pragma if tolerance permits) or use explicit multi-accumulator unrolling / pairwise tree reduction"
+  },
+  {
+    "name": "s312",
+    "file": "data/tsvc_restored/s312.c",
+    "func": "s312",
+    "arrays": [
+      "a"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "vec_o3": false,
+    "vec_native": false,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s312.c:4:14: remark: assumed fp-reorder blocker at line 4:14; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: floating-point reduction requires associative reordering (not semantics-preserving for arbitrary IEEE-754 inputs); either allow reassociation (e.g. fast-math/reduction pragma if tolerance permits) or use explicit multi-accumulator unrolling / pairwise tree reduction",
+    "remark_native": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s312.c:4:14: remark: assumed fp-reorder blocker at line 4:14; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: floating-point reduction requires associative reordering (not semantics-preserving for arbitrary IEEE-754 inputs); either allow reassociation (e.g. fast-math/reduction pragma if tolerance permits) or use explicit multi-accumulator unrolling / pairwise tree reduction"
+  },
+  {
+    "name": "s313",
+    "file": "data/tsvc_restored/s313.c",
+    "func": "s313",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "vec_o3": false,
+    "vec_native": false,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s313.c:4:13: remark: assumed fp-reorder blocker at line 4:13; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: floating-point reduction requires associative reordering (not semantics-preserving for arbitrary IEEE-754 inputs); either allow reassociation (e.g. fast-math/reduction pragma if tolerance permits) or use explicit multi-accumulator unrolling / pairwise tree reduction",
+    "remark_native": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s313.c:4:13: remark: assumed fp-reorder blocker at line 4:13; analysis verdict: ordered floating-point accumulation blocks reassociation without fast-math; suggestion: floating-point reduction requires associative reordering (not semantics-preserving for arbitrary IEEE-754 inputs); either allow reassociation (e.g. fast-math/reduction pragma if tolerance permits) or use explicit multi-accumulator unrolling / pairwise tree reduction"
+  },
+  {
+    "name": "s314",
+    "file": "data/tsvc_restored/s314.c",
+    "func": "s314",
+    "arrays": [
+      "a"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "vec_o3": false,
+    "vec_native": false,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s314.c:4:18: remark: assumed live-out-scalar blocker involving 'x.012' (line 4:18); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'x.012' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops",
+    "remark_native": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s314.c:4:18: remark: assumed live-out-scalar blocker involving 'x.012' (line 4:18); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'x.012' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops"
+  },
+  {
+    "name": "s315",
+    "file": "data/tsvc_restored/s315.c",
+    "func": "s315",
+    "arrays": [
+      "a"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "vec_o3": false,
+    "vec_native": false,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s315.c:5:13: remark: assumed live-out-scalar blocker involving 'index.014' (line 5:13); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'index.014' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops",
+    "remark_native": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s315.c:5:13: remark: assumed live-out-scalar blocker involving 'index.014' (line 5:13); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'index.014' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops"
+  },
+  {
+    "name": "s316",
+    "file": "data/tsvc_restored/s316.c",
+    "func": "s316",
+    "arrays": [
+      "a"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "vec_o3": false,
+    "vec_native": false,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s316.c:4:18: remark: assumed live-out-scalar blocker involving 'x.012' (line 4:18); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'x.012' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops",
+    "remark_native": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s316.c:4:18: remark: assumed live-out-scalar blocker involving 'x.012' (line 4:18); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'x.012' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops"
+  },
+  {
+    "name": "s3111",
+    "file": "data/tsvc_restored/s3111.c",
+    "func": "s3111",
+    "arrays": [
+      "a"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "vec_o3": false,
+    "vec_native": false,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s3111.c:4:13: remark: assumed cost-model-branch blocker at line 4:13; analysis verdict: conditional select inside loop body inhibits baseline vectorization cost model; suggestion: if the condition compares loop index 'i' against a threshold (e.g. i+1 < mid), split into two separate branchless loops; otherwise for conditional accumulations ('+='), use multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') (caution: 0.0f * Inf yields NaN when exact IEEE-754 semantics must be preserved)",
+    "remark_native": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s3111.c:4:13: remark: assumed cost-model-branch blocker at line 4:13; analysis verdict: conditional select inside loop body inhibits baseline vectorization cost model; suggestion: if the condition compares loop index 'i' against a threshold (e.g. i+1 < mid), split into two separate branchless loops; otherwise for conditional accumulations ('+='), use multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') (caution: 0.0f * Inf yields NaN when exact IEEE-754 semantics must be preserved)"
+  },
+  {
+    "name": "s331",
+    "file": "data/tsvc_restored/s331.c",
+    "func": "s331",
+    "arrays": [
+      "a"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "vec_o3": false,
+    "vec_native": false,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s331.c:4:13: remark: assumed live-out-scalar blocker involving 'j.06' (line 4:13); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'j.06' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops",
+    "remark_native": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s331.c:4:13: remark: assumed live-out-scalar blocker involving 'j.06' (line 4:13); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'j.06' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops"
+  },
+  {
+    "name": "s352",
+    "file": "data/tsvc_restored/s352.c",
+    "func": "s352",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "vec_o3": false,
+    "vec_native": false,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s352.c:4:19: remark: assumed live-out-scalar blocker involving 'dot.049' (line 4:19); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'dot.049' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops",
+    "remark_native": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s352.c:4:19: remark: assumed live-out-scalar blocker involving 'dot.049' (line 4:19); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'dot.049' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops"
+  },
+  {
+    "name": "s442",
+    "file": "data/tsvc_restored/s442.c",
+    "func": "s442",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "int_arrays": [
+      "indx"
+    ],
+    "return_type": "void",
+    "length": 1000,
+    "vec_o3": false,
+    "vec_native": false,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s442.c:3:9: remark: assumed structural-switch blocker at line 3:9; analysis verdict: switch statement prevents loop vectorization; suggestion: replace the switch/goto dispatch with straight-line conditional arithmetic (ternary/if-else) or partition indices by case before vectorizing",
+    "remark_native": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s442.c:3:9: remark: assumed structural-switch blocker at line 3:9; analysis verdict: switch statement prevents loop vectorization; suggestion: replace the switch/goto dispatch with straight-line conditional arithmetic (ternary/if-else) or partition indices by case before vectorizing"
+  },
+  {
+    "name": "s451",
+    "file": "data/tsvc_restored/s451.c",
+    "func": "s451",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "vec_o3": false,
+    "vec_native": false,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s451.c:4:16: remark: assumed libcall blocker at line 4:16; analysis verdict: instruction cannot be vectorized; suggestion: math/library call 'sinf' lacks a vector ABI on this target; vectorization requires a target vector math library (e.g. libmvec/-mveclibabi) or an explicitly vectorizable polynomial approximation if tolerance permits",
+    "remark_native": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/tsvc_restored/s451.c:4:16: remark: assumed libcall blocker at line 4:16; analysis verdict: instruction cannot be vectorized; suggestion: math/library call 'sinf' lacks a vector ABI on this target; vectorization requires a target vector math library (e.g. libmvec/-mveclibabi) or an explicitly vectorizable polynomial approximation if tolerance permits"
+  }
+]

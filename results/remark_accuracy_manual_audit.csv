@@ -1,0 +1,69 @@
+suite,loop,blocker_kind,verdict,notes
+HARD-46,s1113,unknown-direction,ACCURATE,Exact a[LEN/2] vs a[i]
+HARD-46,s116,write-after-read,ACCURATE,Exact a[i+5] vs a[i] dist 5
+HARD-46,s123,live-out-scalar,PARTIAL,Detects carried j; generic peel hint instead of stream compaction
+HARD-46,s124,cost-model-branch,ACCURATE,Multi-block branch + masking with NaN/Inf note
+HARD-46,s128,cost-model-stride,ACCURATE,Coupled dual-step IV b[k]
+HARD-46,s161,unknown-direction,PARTIAL,Right class; IR sink names c.pn/a.sink line 0:0
+HARD-46,s1161,unknown-direction,PARTIAL,Right class; IR sink name a.sink line 0:0
+HARD-46,s211,read-after-write,ACCURATE,Cross-stmt b[i] vs b[i-1] + indep store a
+HARD-46,s212,write-after-read,ACCURATE,Backward WAR a[i+1] vs a
+HARD-46,s1213,RAW+WAR,ACCURATE,Both cross-stmt RAW and WAR with exact exprs
+HARD-46,s221,read-after-write,ACCURATE,Self-recurrence on b + indep store a
+HARD-46,s222,read-after-write,ACCURATE,Self-recurrence on e + indep store a
+HARD-46,s241,write-after-read,ACCURATE,Backward WAR a[i+1] vs a[i]
+HARD-46,s243,write-after-read,ACCURATE,Backward WAR a[i+1] vs a[i]
+HARD-46,s244,WAR+WAW,ACCURATE,Both WAR and WAW + indep store b
+HARD-46,s1244,write-after-read,ACCURATE,Backward WAR a[i+1] vs a[i]
+HARD-46,s2251,live-out-scalar,ACCURATE,Carried float s with peel example
+HARD-46,s3251,distributable-raw,ACCURATE,Forward non-fwd + b read/write warning + indep stores
+HARD-46,s253,cost-model-branch,ACCURATE,Conditional store + masking with NaN/Inf note
+HARD-46,s254,live-out-scalar,ACCURATE,Pointer wrap-around PHI x.0.in15
+HARD-46,s255,live-out-scalar,ACCURATE,Pointer wrap-around PHI x.0.in22
+HARD-46,s261,read-after-write,ACCURATE,Cross-stmt c[i] vs c[i-1] + indep store a
+HARD-46,s271,cost-model-branch,ACCURATE,Conditional store + masking with NaN/Inf note
+HARD-46,s273,cost-model-branch,ACCURATE,Conditional store + masking with NaN/Inf note
+HARD-46,s274,cost-model-branch,ACCURATE,Conditional store + masking with NaN/Inf note
+HARD-46,s276,cost-model-branch,PARTIAL,Right class & advice; lost DebugLoc (unknown location)
+HARD-46,s277,read-after-write,ACCURATE,Cross-stmt b[i+1] vs b[i] + indep store a
+HARD-46,s278,cost-model-branch,ACCURATE,Conditional store + masking with NaN/Inf note
+HARD-46,s279,cost-model-branch,ACCURATE,Conditional store + masking with NaN/Inf note
+HARD-46,s1279,cost-model-branch,ACCURATE,Conditional store + masking with NaN/Inf note
+HARD-46,s2711,cost-model-branch,ACCURATE,Conditional store + masking with NaN/Inf note
+HARD-46,s2712,cost-model-branch,ACCURATE,Conditional store + masking with NaN/Inf note
+HARD-46,s281,unknown-direction,ACCURATE,Exact a[LEN-i-1] vs a[i] + indep store b
+HARD-46,s291,live-out-scalar,ACCURATE,Wrap-around index im1
+HARD-46,s292,live-out-scalar,ACCURATE,Wrap-around indices im1 and im2
+HARD-46,s3112,fp-reorder,ACCURATE,Array FP reduction advice (fixed from const-step)
+HARD-46,s321,read-after-write,ACCURATE,Self-recurrence on a dist 1
+HARD-46,s322,read-after-write,ACCURATE,Self-recurrence on a dist 1
+HARD-46,s323,read-after-write,ACCURATE,Cross-stmt b[i] vs b[i-1] + indep store a
+HARD-46,s341,live-out-scalar,PARTIAL,Detects carried j; generic peel hint instead of stream compaction
+HARD-46,s342,live-out-scalar,PARTIAL,Detects carried j; generic peel hint instead of stream compaction
+HARD-46,s441,cost-model-branch,ACCURATE,Conditional store + masking with NaN/Inf note
+HARD-46,s443,cost-model-branch,ACCURATE,Multi-block goto + masking with NaN/Inf note
+HARD-46,s453,fp-reorder,ACCURATE,Constant-step accumulation closed-form advice
+HARD-46,s482,early-exit,ACCURATE,Uncountable early-exit search+compute split
+HARD-46,s4117,array-bounds,PARTIAL,Right LAA verdict; generic suggestion
+RESTORED-11,s311,fp-reorder,ACCURATE,Array FP sum reduction advice
+RESTORED-11,s312,fp-reorder,ACCURATE,Array FP prod reduction advice
+RESTORED-11,s313,fp-reorder,ACCURATE,Detected llvm.fmuladd dot-product reduction
+RESTORED-11,s314,live-out-scalar,MISCLASSIFIED,Max reduction mislabeled as carried scalar with peel hint
+RESTORED-11,s315,live-out-scalar,MISCLASSIFIED,Argmax reduction mislabeled as carried scalar with peel hint
+RESTORED-11,s316,live-out-scalar,MISCLASSIFIED,Min reduction mislabeled as carried scalar with peel hint
+RESTORED-11,s3111,cost-model-branch,PARTIAL,Flags conditional select + NaN/Inf; omits sum fast-math need
+RESTORED-11,s331,live-out-scalar,MISCLASSIFIED,Last-negative search mislabeled as carried scalar with peel hint
+RESTORED-11,s352,live-out-scalar,MISCLASSIFIED,Unrolled stride-5 dot mislabeled as carried scalar
+RESTORED-11,s442,structural-switch,ACCURATE,Switch/goto dispatch blocker
+RESTORED-11,s451,libcall,ACCURATE,Accurate sinf missing vector ABI diagnosis
+HELDOUT-11,pb_trisolv,early-exit+unknown-dir,PARTIAL,Accurate unknown-dir on x[j]/x; extra remark on N++ harness loop
+HELDOUT-11,pb_bicg,early-exit+unknown-dir,PARTIAL,Accurate unknown-dir + indep store s; extra N++ remark
+HELDOUT-11,pb_gesummv,early-exit+unknown-dir,PARTIAL,Accurate unknown-dir on y[i]/tmp[i]; extra N++ remark
+HELDOUT-11,pb_mvt,early-exit+fp-reorder,PARTIAL,Accurate fp-reorder on both loops; extra N++ remark
+HELDOUT-11,pb_seidel2d,early-exit+RAW,PARTIAL,Accurate RAW dist 1; 4 duplicates + extra N++ remark
+HELDOUT-11,pb_prefix_sum,read-after-write,ACCURATE,Self-recurrence out[i] vs out[i-1] dist 1
+HELDOUT-11,pb_relu_accum,cost-model-branch,ACCURATE,Conditional store + masking with NaN/Inf note
+HELDOUT-11,pb_stencil_inplace,distributable-raw,ACCURATE,Forward non-fwd + b read/write warning
+HELDOUT-11,pb_hist_clamp,cost-model-branch,ACCURATE,Conditional store + masking with NaN/Inf note
+HELDOUT-11,pb_stream_filter,live-out-scalar,ACCURATE,Data-dependent index k with stream-compaction advice
+HELDOUT-11,pb_cholesky_row,early-exit+unknown-dir,PARTIAL,Accurate unknown-dir on 2D A[]; extra N++ remark

@@ -1,0 +1,275 @@
+[
+  {
+    "name": "pb_durbin_inner",
+    "file": "data/polybench_extracted/pb_durbin_inner.c",
+    "func": "pb_durbin_inner",
+    "arrays": [
+      "y",
+      "r",
+      "z"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": true,
+    "vec_native": true,
+    "pr_count_o3": 1,
+    "pr_count_native": 1,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_durbin_inner.c:9:17: remark: assumed live-out-scalar blocker involving 'sum.084' (line 9:17); analysis verdict: non-reduction scalar carried across iterations; suggestion: loop-carried non-reduction scalar 'sum.084' couples iterations: compute its value directly from array indices (e.g. peel i=0 and read b[i-1]+c[i-1] instead of carrying 's' across iterations), then split independent array writes into separate loops",
+    "source": "polybench_4.2.1"
+  },
+  {
+    "name": "pb_trisolv",
+    "file": "data/polybench_extracted/pb_trisolv.c",
+    "func": "pb_trisolv",
+    "arrays": [
+      "x",
+      "b",
+      "L"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": false,
+    "vec_native": false,
+    "pr_count_o3": 2,
+    "pr_count_native": 2,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_trisolv.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index",
+    "source": "polybench_4.2.1"
+  },
+  {
+    "name": "pb_atax",
+    "file": "data/polybench_extracted/pb_atax.c",
+    "func": "pb_atax",
+    "arrays": [
+      "y",
+      "tmp",
+      "A",
+      "x"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": true,
+    "vec_native": true,
+    "pr_count_o3": 1,
+    "pr_count_native": 1,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_atax.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index",
+    "source": "polybench_4.2.1"
+  },
+  {
+    "name": "pb_bicg",
+    "file": "data/polybench_extracted/pb_bicg.c",
+    "func": "pb_bicg",
+    "arrays": [
+      "s",
+      "q",
+      "r",
+      "A",
+      "p"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": false,
+    "vec_native": false,
+    "pr_count_o3": 2,
+    "pr_count_native": 2,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_bicg.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index",
+    "source": "polybench_4.2.1"
+  },
+  {
+    "name": "pb_gesummv",
+    "file": "data/polybench_extracted/pb_gesummv.c",
+    "func": "pb_gesummv",
+    "arrays": [
+      "y",
+      "tmp",
+      "A",
+      "B",
+      "x"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": false,
+    "vec_native": false,
+    "pr_count_o3": 3,
+    "pr_count_native": 3,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_gesummv.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index",
+    "source": "polybench_4.2.1"
+  },
+  {
+    "name": "pb_mvt",
+    "file": "data/polybench_extracted/pb_mvt.c",
+    "func": "pb_mvt",
+    "arrays": [
+      "x1",
+      "x2",
+      "A",
+      "y1",
+      "y2"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": false,
+    "vec_native": false,
+    "pr_count_o3": 1,
+    "pr_count_native": 1,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_mvt.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index",
+    "source": "polybench_4.2.1"
+  },
+  {
+    "name": "pb_gemver",
+    "file": "data/polybench_extracted/pb_gemver.c",
+    "func": "pb_gemver",
+    "arrays": [
+      "A",
+      "x",
+      "w",
+      "u1",
+      "v1",
+      "u2",
+      "v2",
+      "y",
+      "z"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": true,
+    "vec_native": true,
+    "pr_count_o3": 1,
+    "pr_count_native": 1,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_gemver.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index",
+    "source": "polybench_4.2.1"
+  },
+  {
+    "name": "pb_gemm",
+    "file": "data/polybench_extracted/pb_gemm.c",
+    "func": "pb_gemm",
+    "arrays": [
+      "C",
+      "A",
+      "B"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": true,
+    "vec_native": true,
+    "pr_count_o3": 1,
+    "pr_count_native": 1,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_gemm.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index",
+    "source": "polybench_4.2.1"
+  },
+  {
+    "name": "pb_jacobi1d",
+    "file": "data/polybench_extracted/pb_jacobi1d.c",
+    "func": "pb_jacobi1d",
+    "arrays": [
+      "A",
+      "B"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": true,
+    "vec_native": true,
+    "pr_count_o3": 0,
+    "pr_count_native": 0,
+    "remark_o3": "",
+    "source": "polybench_4.2.1"
+  },
+  {
+    "name": "pb_jacobi2d",
+    "file": "data/polybench_extracted/pb_jacobi2d.c",
+    "func": "pb_jacobi2d",
+    "arrays": [
+      "A",
+      "B"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": true,
+    "vec_native": true,
+    "pr_count_o3": 1,
+    "pr_count_native": 1,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_jacobi2d.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index",
+    "source": "polybench_4.2.1"
+  },
+  {
+    "name": "pb_seidel2d",
+    "file": "data/polybench_extracted/pb_seidel2d.c",
+    "func": "pb_seidel2d",
+    "arrays": [
+      "A"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": false,
+    "vec_native": false,
+    "pr_count_o3": 5,
+    "pr_count_native": 5,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_seidel2d.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index",
+    "source": "polybench_4.2.1"
+  },
+  {
+    "name": "pb_fdtd2d",
+    "file": "data/polybench_extracted/pb_fdtd2d.c",
+    "func": "pb_fdtd2d",
+    "arrays": [
+      "ey",
+      "ex",
+      "hz",
+      "fict"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": true,
+    "vec_native": true,
+    "pr_count_o3": 1,
+    "pr_count_native": 1,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_fdtd2d.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index",
+    "source": "polybench_4.2.1"
+  },
+  {
+    "name": "pb_syrk_row",
+    "file": "data/polybench_extracted/pb_syrk_row.c",
+    "func": "pb_syrk_row",
+    "arrays": [
+      "C",
+      "A"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": true,
+    "vec_native": true,
+    "pr_count_o3": 1,
+    "pr_count_native": 1,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_syrk_row.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index",
+    "source": "polybench_4.2.1"
+  },
+  {
+    "name": "pb_cholesky_row",
+    "file": "data/polybench_extracted/pb_cholesky_row.c",
+    "func": "pb_cholesky_row",
+    "arrays": [
+      "A"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": false,
+    "vec_native": false,
+    "pr_count_o3": 4,
+    "pr_count_native": 4,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_cholesky_row.c:2:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index",
+    "source": "polybench_4.2.1"
+  }
+]

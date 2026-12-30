@@ -1,0 +1,210 @@
+[
+  {
+    "name": "pb_trisolv",
+    "file": "data/polybench_extracted/pb_trisolv.c",
+    "func": "pb_trisolv",
+    "arrays": [
+      "x",
+      "b",
+      "L"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": false,
+    "vec_native": false,
+    "pr_count_o3": 2,
+    "pr_count_native": 2,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_trisolv.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index",
+    "source": "polybench_4.2.1"
+  },
+  {
+    "name": "pb_bicg",
+    "file": "data/polybench_extracted/pb_bicg.c",
+    "func": "pb_bicg",
+    "arrays": [
+      "s",
+      "q",
+      "r",
+      "A",
+      "p"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": false,
+    "vec_native": false,
+    "pr_count_o3": 2,
+    "pr_count_native": 2,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_bicg.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index",
+    "source": "polybench_4.2.1"
+  },
+  {
+    "name": "pb_gesummv",
+    "file": "data/polybench_extracted/pb_gesummv.c",
+    "func": "pb_gesummv",
+    "arrays": [
+      "y",
+      "tmp",
+      "A",
+      "B",
+      "x"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": false,
+    "vec_native": false,
+    "pr_count_o3": 3,
+    "pr_count_native": 3,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_gesummv.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index",
+    "source": "polybench_4.2.1"
+  },
+  {
+    "name": "pb_mvt",
+    "file": "data/polybench_extracted/pb_mvt.c",
+    "func": "pb_mvt",
+    "arrays": [
+      "x1",
+      "x2",
+      "A",
+      "y1",
+      "y2"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": false,
+    "vec_native": false,
+    "pr_count_o3": 1,
+    "pr_count_native": 1,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_mvt.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index",
+    "source": "polybench_4.2.1"
+  },
+  {
+    "name": "pb_seidel2d",
+    "file": "data/polybench_extracted/pb_seidel2d.c",
+    "func": "pb_seidel2d",
+    "arrays": [
+      "A"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": false,
+    "vec_native": false,
+    "pr_count_o3": 5,
+    "pr_count_native": 5,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_seidel2d.c:1:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index",
+    "source": "polybench_4.2.1"
+  },
+  {
+    "name": "pb_prefix_sum",
+    "file": "data/polybench_extracted/pb_prefix_sum.c",
+    "func": "pb_prefix_sum",
+    "arrays": [
+      "out",
+      "in"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": false,
+    "vec_native": false,
+    "pr_count_o3": 1,
+    "pr_count_native": 1,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_prefix_sum.c:5:16: remark: assumed read-after-write dependence between store 'out[i]' (line 5:16, earlier iteration) and load 'out[i - 1]' (line 5:18, later iteration); distance: 1 element(s); analysis verdict: backward loop-carried (prevents vectorization); suggestion: true self-recurrence on 'out': a temporary variable will NOT remove it; distribute any independent statements into a separate loop, or rewrite as a blocked prefix/scan",
+    "source": "hpc_synthetic_heldout"
+  },
+  {
+    "name": "pb_relu_accum",
+    "file": "data/polybench_extracted/pb_relu_accum.c",
+    "func": "pb_relu_accum",
+    "arrays": [
+      "y",
+      "x",
+      "w"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": false,
+    "vec_native": true,
+    "pr_count_o3": 1,
+    "pr_count_native": 1,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_relu_accum.c:4:18: remark: assumed cost-model-branch blocker at 'y' (line 4:18); analysis verdict: conditional branch/store inside loop body defeats if-conversion or baseline cost model; suggestion: Clang often rejects a ternary select ('cond ? x : 0.0f') too \u2014 for conditional accumulations ('+='), prefer multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') so LLVM emits unconditional fmul/fadd; for independent statements, split them into separate loops",
+    "source": "hpc_synthetic_heldout"
+  },
+  {
+    "name": "pb_stencil_inplace",
+    "file": "data/polybench_extracted/pb_stencil_inplace.c",
+    "func": "pb_stencil_inplace",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": false,
+    "vec_native": false,
+    "pr_count_o3": 1,
+    "pr_count_native": 1,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_stencil_inplace.c:4:23: remark: assumed distributable-raw dependence between store 'a[i]' (line 3:14, earlier iteration) and load 'a[i - 1]' (line 4:23, later iteration); distance: 1 element(s); analysis verdict: forward, blocks store-to-load forwarding (distributable); suggestion: forward cross-statement dependence (blocks store-to-load forwarding, NOT an irreducible recurrence): split the store and load statements into separate loops so each vectorizes independently; IMPORTANT: preserve original values of array(s) both read and overwritten in this loop ('b') by copying into a temporary buffer before updating them, or running readers before writers; independent store(s) safe to split out: 'b' (line 4:14)",
+    "source": "hpc_synthetic_heldout"
+  },
+  {
+    "name": "pb_hist_clamp",
+    "file": "data/polybench_extracted/pb_hist_clamp.c",
+    "func": "pb_hist_clamp",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": false,
+    "vec_native": true,
+    "pr_count_o3": 1,
+    "pr_count_native": 1,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_hist_clamp.c:6:18: remark: assumed cost-model-branch blocker at 'a[i]' (line 6:18); analysis verdict: conditional branch/store inside loop body defeats if-conversion or baseline cost model; suggestion: Clang often rejects a ternary select ('cond ? x : 0.0f') too \u2014 for conditional accumulations ('+='), prefer multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') so LLVM emits unconditional fmul/fadd; for independent statements, split them into separate loops",
+    "source": "hpc_synthetic_heldout"
+  },
+  {
+    "name": "pb_stream_filter",
+    "file": "data/polybench_extracted/pb_stream_filter.c",
+    "func": "pb_stream_filter",
+    "arrays": [
+      "out",
+      "in"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": false,
+    "vec_native": false,
+    "pr_count_o3": 1,
+    "pr_count_native": 1,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_stream_filter.c:5:18: remark: assumed live-out-scalar blocker involving 'k.016' (line 5:18); analysis verdict: data-dependent or wrap-around array index; suggestion: loop-carried array index 'k.016' blocks canonical bounds/vectorization: if it wraps from the previous iteration (e.g. im1=i), peel iteration 0 and index directly as i-1 / i-2; if it increments conditionally (stream compaction), note sequential index compaction cannot vectorize directly without prefix-sum/two-pass or masking",
+    "source": "hpc_synthetic_heldout"
+  },
+  {
+    "name": "pb_cholesky_row",
+    "file": "data/polybench_extracted/pb_cholesky_row.c",
+    "func": "pb_cholesky_row",
+    "arrays": [
+      "A"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1024,
+    "vec_o3": false,
+    "vec_native": false,
+    "pr_count_o3": 4,
+    "pr_count_native": 4,
+    "remark_o3": "/mnt/e/ai/compiler_optimize/tsvc_project_v4/tsvc_project/data/polybench_extracted/pb_cholesky_row.c:2:6: remark: assumed early-exit blocker at line 0:0; analysis verdict: could not determine number of loop iterations; suggestion: early exit / non-countable trip count prevents vectorization: split into a scalar search loop that finds the first exit index (break condition) and a countable vectorizable loop operating up to that index",
+    "source": "polybench_4.2.1"
+  }
+]

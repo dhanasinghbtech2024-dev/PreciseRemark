@@ -42,24 +42,57 @@ from agent_harness import (
     normalize_model_list,
 )
 from vectorize_check import check_vectorized
-from diff_test import build_and_run, compare
+from diff_test import build_and_run, compare, run_strict_diff_test, benchmark_runtime_ns
 
 import tempfile
 
+GENERIC_MASK_TIP = (
+    "General tip (no compiler analysis provided): Clang often rejects a ternary "
+    "select ('cond ? x : 0.0f') under -O3. For conditional accumulations ('+='), "
+    "prefer multiplicative masking ('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') "
+    "so LLVM emits unconditional fmul/fadd (caution: 0.0f * Inf yields NaN)."
+)
 
-def get_vague_remarks(source_path: Path) -> str:
+
+def strip_suggestion(remarks: str | None) -> str | None:
+    """Ablation: keep diagnosis only, drop everything after '; suggestion:'."""
+    if not remarks:
+        return None
+    out = []
+    for block in remarks.split("\n\n"):
+        idx = block.find("; suggestion:")
+        out.append(block[:idx].strip() if idx != -1 else block.strip())
+    return "\n\n".join(out)
+
+
+def keep_suggestion_only(remarks: str | None) -> str | None:
+    """Ablation: keep prescription/suggestion only, drop diagnosis."""
+    if not remarks:
+        return None
+    out = []
+    for block in remarks.split("\n\n"):
+        idx = block.find("; suggestion:")
+        if idx != -1:
+            out.append("suggestion:" + block[idx + len("; suggestion:"):])
+        else:
+            out.append(block.strip())
+    return "\n\n".join(out)
+
+
+def get_vague_remarks(source_path: Path, extra_cflags: list[str] | None = None) -> str:
     """Compile with -Rpass-missed to capture Clang's own default diagnostic
     text, representing the paper's 'vague remarks' condition."""
     compiler = get_cc()
+    flags = list(extra_cflags or [])
     result = subprocess.run(
-        [compiler, "-O3", "-c", "-Rpass-missed=loop-vectorize",
+        [compiler, "-O3", *flags, "-c", "-Rpass-missed=loop-vectorize",
          "-Rpass-analysis=loop-vectorize", "-o", os.devnull, str(source_path)],
         capture_output=True, text=True,
     )
     return (result.stdout + result.stderr).strip() or "(no diagnostic emitted)"
 
 
-def get_compiler_remarks(source_path: Path) -> str | None:
+def get_compiler_remarks(source_path: Path, extra_cflags: list[str] | None = None) -> str | None:
     """4th condition: precise remarks produced INSIDE the compiler by our
     LLVM 18 pass plugin (compiler/PreciseRemarks.so), via Clang's own remark
     machinery -- no Python parsing of the source. Uses -g so DebugLoc carries
@@ -69,8 +102,9 @@ def get_compiler_remarks(source_path: Path) -> str | None:
         raise FileNotFoundError(
             f"{plugin} not found. Build it first: sh compiler/build.sh (Linux, LLVM 18).")
     compiler = get_cc()
+    flags = list(extra_cflags or [])
     result = subprocess.run(
-        [compiler, "-O3", "-g", "-fno-discard-value-names", f"-fpass-plugin={plugin}",
+        [compiler, "-O3", *flags, "-g", "-fno-discard-value-names", f"-fpass-plugin={plugin}",
          "-Rpass-analysis=precise-remarks", "-c", "-o", os.devnull, str(source_path)],
         capture_output=True, text=True,
     )
@@ -85,28 +119,48 @@ def get_compiler_remarks(source_path: Path) -> str | None:
 def run_one(client, models, loop_entry, condition, temperature, trial_idx, workdir,
             assigned_keys: tuple[tuple[int, str], tuple[int, str]] | tuple[int, str] | None = None,
             delay: float = 0.0,
-            allow_model_fallback: bool = True):
+            allow_model_fallback: bool = True,
+            extra_cflags: list[str] | None = None,
+            strict_diff: bool = False,
+            run_bench: bool = False):
     loop_path = Path(loop_entry["file"])
     source = loop_path.read_text()
+    flags = list(extra_cflags or [])
+    int_arrays = loop_entry.get("int_arrays", [])
+    return_type = loop_entry.get("return_type", "void")
 
     if condition == "no_remarks":
         remarks = None
     elif condition == "vague_remarks":
-        remarks = get_vague_remarks(loop_path)
+        remarks = get_vague_remarks(loop_path, extra_cflags=flags)
     elif condition == "precise_remarks":
         auto = generate_remarks(source, filename=str(loop_path))
         remarks = "\n\n".join(auto) if auto else None
     elif condition == "compiler_remarks":
-        remarks = get_compiler_remarks(loop_path)
+        remarks = get_compiler_remarks(loop_path, extra_cflags=flags)
+    elif condition == "compiler_diag_only":
+        remarks = strip_suggestion(get_compiler_remarks(loop_path, extra_cflags=flags))
+    elif condition == "compiler_sug_only":
+        remarks = keep_suggestion_only(get_compiler_remarks(loop_path, extra_cflags=flags))
+    elif condition == "generic_mask_tip":
+        remarks = GENERIC_MASK_TIP
     else:
         raise ValueError(condition)
 
     remark_count = 0
     if remarks:
-        remark_count = remarks.count("remark:") if condition == "compiler_remarks" else remarks.count("assumed ")
+        if condition in ("compiler_remarks", "compiler_diag_only"):
+            remark_count = remarks.count("remark:")
+        elif condition == "compiler_sug_only":
+            remark_count = remarks.count("suggestion:")
+        elif condition == "generic_mask_tip":
+            remark_count = 1
+        else:
+            remark_count = remarks.count("assumed ")
 
     # Include temperature in filename so sweeps never overwrite earlier trials.
-    out_path = workdir / f"{loop_entry['name']}_{condition}_T{temperature}_{trial_idx}.c"
+    flag_tag = "_nat" if "-march=native" in flags else ""
+    out_path = workdir / f"{loop_entry['name']}_{condition}{flag_tag}_T{temperature}_{trial_idx}.c"
     agent_result = run_agent_with_retries(
         client, models, source, remarks, out_path,
         max_attempts=3, temperature=temperature,
@@ -135,25 +189,62 @@ def run_one(client, models, loop_entry, condition, temperature, trial_idx, workd
         "attempts": agent_result["attempts"],
         "model_used": agent_result.get("model_used", "unknown"),
         "remark_count": remark_count,
+        "cflags": " ".join(flags) if flags else "-O3",
+        "multi_ok": "",
+        "nan_inf_ok": "",
+        "overlap_ok": "",
+        "orig_ns": "",
+        "new_ns": "",
+        "speedup": "",
     }
 
     if agent_result["success"]:
-        vec_result = check_vectorized(out_path)
+        vec_result = check_vectorized(out_path, extra_flags=flags)
         row["vectorized"] = vec_result["vectorized"]
-        try:
-            with tempfile.TemporaryDirectory() as tmp1, tempfile.TemporaryDirectory() as tmp2:
-                orig_out = build_and_run(loop_path, loop_entry["func"], loop_entry["arrays"],
-                                          loop_entry.get("length", 1000), 42, Path(tmp1))
-                new_out = build_and_run(out_path, loop_entry["func"], loop_entry["arrays"],
-                                         loop_entry.get("length", 1000), 42, Path(tmp2))
-            row["semantically_equivalent"] = compare(orig_out, new_out)
-        except Exception as e:
-            row["semantically_equivalent"] = f"error: {e}"
+        if strict_diff:
+            sres = run_strict_diff_test(
+                loop_path, out_path, loop_entry["func"], loop_entry["arrays"],
+                int_arrays=int_arrays, return_type=return_type, extra_flags=flags,
+            )
+            row["semantically_equivalent"] = sres["standard_ok"] if not sres["detail"].startswith("error:") else sres["detail"]
+            row["multi_ok"] = sres["multi_ok"]
+            row["nan_inf_ok"] = sres["nan_inf_ok"]
+            row["overlap_ok"] = "" if sres["overlap_ok"] is None else sres["overlap_ok"]
+        else:
+            try:
+                with tempfile.TemporaryDirectory() as tmp1, tempfile.TemporaryDirectory() as tmp2:
+                    orig_out = build_and_run(loop_path, loop_entry["func"], loop_entry["arrays"],
+                                              loop_entry.get("length", 1000), 42, Path(tmp1),
+                                              int_arrays=int_arrays, return_type=return_type,
+                                              extra_flags=flags)
+                    new_out = build_and_run(out_path, loop_entry["func"], loop_entry["arrays"],
+                                             loop_entry.get("length", 1000), 42, Path(tmp2),
+                                             int_arrays=int_arrays, return_type=return_type,
+                                             extra_flags=flags)
+                row["semantically_equivalent"] = compare(orig_out, new_out)
+            except Exception as e:
+                row["semantically_equivalent"] = f"error: {e}"
         row["pure_source_ok"] = bool(
             row["compiled"] and row["vectorized"]
             and row["semantically_equivalent"] is True
             and not used_restrict and not used_pragma
         )
+        if run_bench and row["pure_source_ok"]:
+            try:
+                blen = max(loop_entry.get("length", 1024), 4096) if not any(x in loop_entry["name"] for x in ("pb_trisolv","pb_atax","pb_bicg","pb_gesummv","pb_mvt","pb_gemver","pb_gemm","pb_jacobi2d","pb_seidel2d","pb_fdtd2d","pb_syrk_row","pb_cholesky_row")) else 1024
+                t_o = benchmark_runtime_ns(loop_path, loop_entry["func"], loop_entry["arrays"],
+                                           length=blen, reps=100, runs=5,
+                                           int_arrays=int_arrays, return_type=return_type,
+                                           extra_flags=flags)
+                t_n = benchmark_runtime_ns(out_path, loop_entry["func"], loop_entry["arrays"],
+                                           length=blen, reps=100, runs=5,
+                                           int_arrays=int_arrays, return_type=return_type,
+                                           extra_flags=flags)
+                row["orig_ns"] = f"{t_o:.1f}"
+                row["new_ns"] = f"{t_n:.1f}"
+                row["speedup"] = f"{t_o / max(t_n, 1e-6):.3f}"
+            except Exception:
+                pass
 
     return row
 
@@ -172,6 +263,13 @@ FIELDNAMES = [
     "attempts",
     "model_used",
     "remark_count",
+    "cflags",
+    "multi_ok",
+    "nan_inf_ok",
+    "overlap_ok",
+    "orig_ns",
+    "new_ns",
+    "speedup",
 ]
 
 
@@ -201,9 +299,16 @@ def main():
     parser.add_argument("--workdir", default="results/generated")
     parser.add_argument("--conditions", nargs="+",
                         default=["no_remarks", "vague_remarks", "precise_remarks"],
-                        choices=["no_remarks", "vague_remarks", "precise_remarks", "compiler_remarks"],
-                        help="Feedback conditions to run. Default = original three. Add "
-                             "'compiler_remarks' (or pass only it) to use the LLVM pass plugin.")
+                        choices=["no_remarks", "vague_remarks", "precise_remarks",
+                                 "compiler_remarks", "compiler_diag_only",
+                                 "compiler_sug_only", "generic_mask_tip"],
+                        help="Feedback conditions to run.")
+    parser.add_argument("--extra-cflags", nargs="*", default=[],
+                        help="Extra compiler flags (e.g. --extra-cflags -march=native).")
+    parser.add_argument("--strict-diff", action="store_true",
+                        help="Run multi-size/seed, NaN/Inf, and overlapping-buffer checks.")
+    parser.add_argument("--bench", action="store_true",
+                        help="Benchmark median runtime speedup for pure_source_ok outputs.")
     parser.add_argument("--no-resume", action="store_true",
                         help="Do not resume from existing results.csv; start fresh")
     parser.add_argument("--workers", type=int, default=1,
@@ -321,7 +426,10 @@ def main():
                                   temperature, trial, workdir,
                                   assigned_keys=assigned_keys,
                                   delay=args.delay,
-                                  allow_model_fallback=not args.strict_model)
+                                  allow_model_fallback=not args.strict_model,
+                                  extra_cflags=args.extra_cflags,
+                                  strict_diff=args.strict_diff,
+                                  run_bench=args.bench)
                 except Exception as exc:
                     print(f"       !! FAILED after retries & fallbacks: {exc}", file=sys.stderr, flush=True)
                     row = {
@@ -332,6 +440,9 @@ def main():
                         "used_restrict": False, "used_pragma": False,
                         "pure_source_ok": False,
                         "attempts": 0, "model_used": "failed", "remark_count": 0,
+                        "cflags": " ".join(args.extra_cflags) if args.extra_cflags else "-O3",
+                        "multi_ok": "", "nan_inf_ok": "", "overlap_ok": "",
+                        "orig_ns": "", "new_ns": "", "speedup": "",
                     }
                 finally:
                     client.release_key_triad(assigned_keys)
@@ -385,7 +496,10 @@ def main():
                                   temperature, trial, workdir,
                                   assigned_keys=assigned_keys,
                                   delay=args.delay,
-                                  allow_model_fallback=not args.strict_model)
+                                  allow_model_fallback=not args.strict_model,
+                                  extra_cflags=args.extra_cflags,
+                                  strict_diff=args.strict_diff,
+                                  run_bench=args.bench)
                 except Exception as exc:
                     with print_lock:
                         print(f"       !! FAILED [{loop_entry['name']} {condition} on key_{p_info[0]}]: {exc}", file=sys.stderr, flush=True)
@@ -397,6 +511,9 @@ def main():
                         "used_restrict": False, "used_pragma": False,
                         "pure_source_ok": False,
                         "attempts": 0, "model_used": "failed", "remark_count": 0,
+                        "cflags": " ".join(args.extra_cflags) if args.extra_cflags else "-O3",
+                        "multi_ok": "", "nan_inf_ok": "", "overlap_ok": "",
+                        "orig_ns": "", "new_ns": "", "speedup": "",
                     }
                 finally:
                     client.release_key_triad(assigned_keys)

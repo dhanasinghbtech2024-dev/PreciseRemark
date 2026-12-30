@@ -1,0 +1,736 @@
+=== CASE A: Multiplicative masking — exact 0 * +Inf = NaN counterexample (binary32 float!) ===
+
+----------------------------------------
+define float @f(float %a, float %b, float %x) {
+#0:
+  %isinf = fcmp oeq float %x, inf
+  %iszero = fcmp oeq float %b, 0.000000
+  %af = fcmp oeq float %a, 1.000000
+  assume i1 %isinf
+  assume i1 %iszero
+  assume i1 %af
+  %cmp = fcmp ogt float %b, 0.000000
+  %add = fadd float %a, %x
+  %res = select i1 %cmp, float %add, float %a
+  ret float %res
+}
+=>
+define float @f(float %a, float %b, float %x) {
+#0:
+  %isinf = fcmp oeq float %x, inf
+  %iszero = fcmp oeq float %b, 0.000000
+  %af = fcmp oeq float %a, 1.000000
+  assume i1 %isinf
+  assume i1 %iszero
+  assume i1 %af
+  %cmp = fcmp ogt float %b, 0.000000
+  %m = select i1 %cmp, float 1.000000, float 0.000000
+  %mx = fmul float %m, %x
+  %res = fadd float %a, %mx
+  ret float %res
+}
+Transformation doesn't verify!
+
+ERROR: Value mismatch
+
+Example:
+float %a = #x3f800000 (1)
+float %b = #x00000000 (+0.0)
+float %x = #x7f800000 (+oo)
+
+Source:
+i1 %isinf = #x1 (1)
+i1 %iszero = #x1 (1)
+i1 %af = #x1 (1)
+i1 %cmp = #x0 (0)
+float %add = #x7f800000 (+oo)
+float %res = #x3f800000 (1)
+
+Target:
+i1 %isinf = #x1 (1)
+i1 %iszero = #x1 (1)
+i1 %af = #x1 (1)
+i1 %cmp = #x0 (0)
+float %m = #x00000000 (+0.0)
+float %mx = #x7fc00000 (QNaN)
+float %res = #x7fc00000 (QNaN)
+Source value: #x3f800000 (1)
+Target value: #x7fc00000 (QNaN)
+
+Summary:
+  0 correct transformations
+  1 incorrect transformations
+  0 failed-to-prove transformations
+  0 Alive2 errors
+
+=== CASE B: Multiplicative masking — SNaN -> QNaN (binary16, unrestricted) ===
+
+----------------------------------------
+define half @f(half %a, half %b, half %x) {
+#0:
+  %cmp = fcmp ogt half %b, 0x0000
+  %add = fadd half %a, %x
+  %res = select i1 %cmp, half %add, half %a
+  ret half %res
+}
+=>
+define half @f(half %a, half %b, half %x) {
+#0:
+  %cmp = fcmp ogt half %b, 0x0000
+  %m = select i1 %cmp, half 0x3c00, half 0x0000
+  %mx = fmul half %m, %x
+  %res = fadd half %a, %mx
+  ret half %res
+}
+Transformation doesn't verify!
+
+ERROR: Value mismatch
+
+Example:
+half %a = #x7d00 (SNaN)
+half %b = #x0000 (+0.0)
+half %x = #x0000 (+0.0)
+
+Source:
+i1 %cmp = #x0 (0)
+half %add = #x7e00 (QNaN)
+half %res = #x7d00 (SNaN)
+
+Target:
+i1 %cmp = #x0 (0)
+half %m = #x0000 (+0.0)
+half %mx = #x0000 (+0.0)
+half %res = #x7e00 (QNaN)
+Source value: #x7d00 (SNaN)
+Target value: #x7e00 (QNaN)
+
+Summary:
+  0 correct transformations
+  1 incorrect transformations
+  0 failed-to-prove transformations
+  0 Alive2 errors
+
+=== CASE C: Multiplicative masking — -0.0 -> +0.0 (binary16, finite mask 504) ===
+
+----------------------------------------
+define half @f(half %a, half %b, half %x) {
+#0:
+  %na = is.fpclass half %a, i32 504
+  %nb = is.fpclass half %b, i32 504
+  %nx = is.fpclass half %x, i32 504
+  assume i1 %na
+  assume i1 %nb
+  assume i1 %nx
+  %cmp = fcmp ogt half %b, 0x0000
+  %add = fadd half %a, %x
+  %res = select i1 %cmp, half %add, half %a
+  ret half %res
+}
+=>
+define half @f(half %a, half %b, half %x) {
+#0:
+  %na = is.fpclass half %a, i32 504
+  %nb = is.fpclass half %b, i32 504
+  %nx = is.fpclass half %x, i32 504
+  assume i1 %na
+  assume i1 %nb
+  assume i1 %nx
+  %cmp = fcmp ogt half %b, 0x0000
+  %m = select i1 %cmp, half 0x3c00, half 0x0000
+  %mx = fmul half %m, %x
+  %res = fadd half %a, %mx
+  ret half %res
+}
+Transformation doesn't verify!
+
+ERROR: Value mismatch
+
+Example:
+half %a = #x8000 (-0.0)
+half %b = #x0000 (+0.0)
+half %x = #x0000 (+0.0)
+
+Source:
+i1 %na = #x1 (1)
+i1 %nb = #x1 (1)
+i1 %nx = #x1 (1)
+i1 %cmp = #x0 (0)
+half %add = #x0000 (+0.0)
+half %res = #x8000 (-0.0)
+
+Target:
+i1 %na = #x1 (1)
+i1 %nb = #x1 (1)
+i1 %nx = #x1 (1)
+i1 %cmp = #x0 (0)
+half %m = #x0000 (+0.0)
+half %mx = #x0000 (+0.0)
+half %res = #x0000 (+0.0)
+Source value: #x8000 (-0.0)
+Target value: #x0000 (+0.0)
+
+Summary:
+  0 correct transformations
+  1 incorrect transformations
+  0 failed-to-prove transformations
+  0 Alive2 errors
+
+=== CASE D: Positive proof — s291 peel/wrap-around index equivalence (LEN=2, real aliasing) ===
+
+----------------------------------------
+define void @s291(i32 noundef %#0, ptr nocapture noread noundef %#1, ptr nocapture nowrite noundef %#2) nofree memory(argmem: readwrite) {
+#3:
+  %#10 = icmp sgt i32 noundef %#0, 0
+  br i1 %#10, label %#4, label %#9
+
+#4:
+  %#11 = add nsw i32 noundef %#0, 4294967295
+  %#12 = zext nneg i32 noundef %#0 to i64
+  %#13 = and i64 %#12, 1
+  %#14 = icmp eq i32 noundef %#0, 1
+  br i1 %#14, label %#7, label %#5
+
+#5:
+  %#15 = and i64 %#12, 2147483646
+  br label %#6
+
+#6:
+  %#16 = phi i64 [ 0, %#5 ], [ %#37, %#6 ]
+  %#17 = phi i32 [ %#11, %#5 ], [ %#38, %#6 ]
+  %#18 = phi i64 [ 0, %#5 ], [ %#39, %#6 ]
+  %#19 = gep inbounds ptr nocapture nowrite noundef %#2, 4 x i64 %#16
+  %#20 = load float, ptr %#19, align 4
+  %#21 = sext i32 %#17 to i64
+  %#22 = gep inbounds ptr nocapture nowrite noundef %#2, 4 x i64 %#21
+  %#23 = load float, ptr %#22, align 4
+  %#24 = fadd float %#20, %#23
+  %#25 = fmul float %#24, 0.500000
+  %#26 = gep inbounds ptr nocapture noread noundef %#1, 4 x i64 %#16
+  store float %#25, ptr %#26, align 4
+  %#27 = or disjoint i64 %#16, 1
+  %#28 = gep inbounds ptr nocapture nowrite noundef %#2, 4 x i64 %#27
+  %#29 = load float, ptr %#28, align 4
+  %#30 = shl i64 %#16, 32
+  %#31 = ashr exact i64 %#30, 32
+  %#32 = gep inbounds ptr nocapture nowrite noundef %#2, 4 x i64 %#31
+  %#33 = load float, ptr %#32, align 4
+  %#34 = fadd float %#29, %#33
+  %#35 = fmul float %#34, 0.500000
+  %#36 = gep inbounds ptr nocapture noread noundef %#1, 4 x i64 %#27
+  store float %#35, ptr %#36, align 4
+  %#37 = add nsw nuw i64 %#16, 2
+  %#38 = trunc i64 %#27 to i32
+  %#39 = add i64 %#18, 2
+  %#40 = icmp eq i64 %#39, %#15
+  br i1 %#40, label %#7, label %#6
+
+#7:
+  %#41 = phi i64 [ 0, %#4 ], [ %#37, %#6 ]
+  %#42 = phi i32 [ %#11, %#4 ], [ %#38, %#6 ]
+  %#43 = icmp eq i64 %#13, 0
+  br i1 %#43, label %#9, label %#8
+
+#8:
+  %#44 = gep inbounds ptr nocapture nowrite noundef %#2, 4 x i64 %#41
+  %#45 = load float, ptr %#44, align 4
+  %#46 = sext i32 %#42 to i64
+  %#47 = gep inbounds ptr nocapture nowrite noundef %#2, 4 x i64 %#46
+  %#48 = load float, ptr %#47, align 4
+  %#49 = fadd float %#45, %#48
+  %#50 = fmul float %#49, 0.500000
+  %#51 = gep inbounds ptr nocapture noread noundef %#1, 4 x i64 %#41
+  store float %#50, ptr %#51, align 4
+  br label %#9
+
+#9:
+  ret void
+}
+=>
+define void @s291(i32 noundef %#0, ptr nocapture noread noundef %#1, ptr nocapture nowrite noundef %#2) nofree memory(argmem: readwrite) {
+#3:
+  %#11 = icmp slt i32 noundef %#0, 1
+  br i1 %#11, label %#10, label %#4
+
+#4:
+  %#12 = load float, ptr nocapture nowrite noundef %#2, align 4
+  %#13 = zext nneg i32 noundef %#0 to i64
+  %#14 = gep ptr nocapture nowrite noundef %#2, 4 x i64 %#13
+  %#15 = gep ptr %#14, 4 x i64 -1
+  %#16 = load float, ptr %#15, align 4
+  %#17 = fadd float %#12, %#16
+  %#18 = fmul float %#17, 0.500000
+  store float %#18, ptr nocapture noread noundef %#1, align 4
+  %#19 = icmp eq i32 noundef %#0, 1
+  br i1 %#19, label %#10, label %#5
+
+#5:
+  %#20 = add nsw i64 %#13, -1
+  %#21 = and i64 %#20, 1
+  %#22 = icmp eq i32 noundef %#0, 2
+  br i1 %#22, label %#8, label %#6
+
+#6:
+  %#23 = and i64 %#20, -2
+  br label %#7
+
+#7:
+  %#24 = phi i64 [ 1, %#6 ], [ %#41, %#7 ]
+  %#25 = phi i64 [ 0, %#6 ], [ %#42, %#7 ]
+  %#26 = gep inbounds ptr nocapture nowrite noundef %#2, 4 x i64 %#24
+  %#27 = load float, ptr %#26, align 4
+  %#28 = gep ptr %#26, 4 x i64 -1
+  %#29 = load float, ptr %#28, align 4
+  %#30 = fadd float %#27, %#29
+  %#31 = fmul float %#30, 0.500000
+  %#32 = gep inbounds ptr nocapture noread noundef %#1, 4 x i64 %#24
+  store float %#31, ptr %#32, align 4
+  %#33 = add nsw nuw i64 %#24, 1
+  %#34 = gep inbounds ptr nocapture nowrite noundef %#2, 4 x i64 %#33
+  %#35 = load float, ptr %#34, align 4
+  %#36 = gep ptr nocapture nowrite noundef %#2, 4 x i64 %#24
+  %#37 = load float, ptr %#36, align 4
+  %#38 = fadd float %#35, %#37
+  %#39 = fmul float %#38, 0.500000
+  %#40 = gep inbounds ptr nocapture noread noundef %#1, 4 x i64 %#33
+  store float %#39, ptr %#40, align 4
+  %#41 = add nsw nuw i64 %#24, 2
+  %#42 = add i64 %#25, 2
+  %#43 = icmp eq i64 %#42, %#23
+  br i1 %#43, label %#8, label %#7
+
+#8:
+  %#44 = phi i64 [ 1, %#5 ], [ %#41, %#7 ]
+  %#45 = icmp eq i64 %#21, 0
+  br i1 %#45, label %#10, label %#9
+
+#9:
+  %#46 = gep inbounds ptr nocapture nowrite noundef %#2, 4 x i64 %#44
+  %#47 = load float, ptr %#46, align 4
+  %#48 = gep ptr %#46, 4 x i64 -1
+  %#49 = load float, ptr %#48, align 4
+  %#50 = fadd float %#47, %#49
+  %#51 = fmul float %#50, 0.500000
+  %#52 = gep inbounds ptr nocapture noread noundef %#1, 4 x i64 %#44
+  store float %#51, ptr %#52, align 4
+  br label %#10
+
+#10:
+  ret void
+}
+ERROR: Timeout
+
+
+----------------------------------------
+define void @f(ptr nocapture noread noundef %#0, ptr nocapture nowrite noundef %#1) nofree willreturn memory(argmem: readwrite) {
+#2:
+  %#3 = load float, ptr nocapture nowrite noundef %#1, align 4
+  %#4 = gep inbounds ptr nocapture nowrite noundef %#1, 4 x i64 1
+  %#5 = load float, ptr %#4, align 4
+  %#6 = fadd float %#3, %#5
+  %#7 = fmul float %#6, 0.500000
+  store float %#7, ptr nocapture noread noundef %#0, align 4
+  %#8 = load float, ptr %#4, align 4
+  %#9 = load float, ptr nocapture nowrite noundef %#1, align 4
+  %#10 = fadd float %#8, %#9
+  %#11 = fmul float %#10, 0.500000
+  %#12 = gep inbounds ptr nocapture noread noundef %#0, 4 x i64 1
+  store float %#11, ptr %#12, align 4
+  ret void
+}
+=>
+define void @f(ptr nocapture noread noundef %#0, ptr nocapture nowrite noundef %#1) nofree willreturn memory(argmem: readwrite) {
+#2:
+  %#3 = load float, ptr nocapture nowrite noundef %#1, align 4
+  %#4 = gep ptr nocapture nowrite noundef %#1, 4 x i64 1
+  %#5 = load float, ptr %#4, align 4
+  %#6 = fadd float %#3, %#5
+  %#7 = fmul float %#6, 0.500000
+  store float %#7, ptr nocapture noread noundef %#0, align 4
+  %#8 = load float, ptr %#4, align 4
+  %#9 = load float, ptr nocapture nowrite noundef %#1, align 4
+  %#10 = fadd float %#8, %#9
+  %#11 = fmul float %#10, 0.500000
+  %#12 = gep inbounds ptr nocapture noread noundef %#0, 4 x i64 1
+  store float %#11, ptr %#12, align 4
+  ret void
+}
+ERROR: Timeout
+
+Summary:
+  0 correct transformations
+  0 incorrect transformations
+  2 failed-to-prove transformations
+  0 Alive2 errors
+
+=== CASE E: Positive proof — s241 temporary privatization (disjoint arrays, LEN=2) ===
+
+----------------------------------------
+define void @s241(i32 noundef %#0, ptr nocapture noundef %#1, ptr nocapture noundef %#2, ptr nocapture nowrite noundef %#3, ptr nocapture nowrite noundef %#4) nofree memory(argmem: readwrite) {
+#5:
+  %#9 = icmp sgt i32 noundef %#0, 1
+  br i1 %#9, label %#6, label %#8
+
+#6:
+  %#10 = add nsw i32 noundef %#0, 4294967295
+  %#11 = zext nneg i32 %#10 to i64
+  br label %#7
+
+#7:
+  %#12 = phi i64 [ 0, %#6 ], [ %#22, %#7 ]
+  %#13 = gep inbounds ptr nocapture noundef %#2, 4 x i64 %#12
+  %#14 = load float, ptr %#13, align 4
+  %#15 = gep inbounds ptr nocapture nowrite noundef %#3, 4 x i64 %#12
+  %#16 = load float, ptr %#15, align 4
+  %#17 = fmul float %#14, %#16
+  %#18 = gep inbounds ptr nocapture nowrite noundef %#4, 4 x i64 %#12
+  %#19 = load float, ptr %#18, align 4
+  %#20 = fmul float %#17, %#19
+  %#21 = gep inbounds ptr nocapture noundef %#1, 4 x i64 %#12
+  store float %#20, ptr %#21, align 4
+  %#22 = add nsw nuw i64 %#12, 1
+  %#23 = gep inbounds ptr nocapture noundef %#1, 4 x i64 %#22
+  %#24 = load float, ptr %#23, align 4
+  %#25 = fmul float %#20, %#24
+  %#26 = load float, ptr %#18, align 4
+  %#27 = fmul float %#25, %#26
+  store float %#27, ptr %#13, align 4
+  %#28 = icmp eq i64 %#22, %#11
+  br i1 %#28, label %#8, label %#7
+
+#8:
+  ret void
+}
+=>
+define void @s241(i32 noundef %#0, ptr nocapture noundef %#1, ptr nocapture noundef %#2, ptr nocapture nowrite noundef %#3, ptr nocapture nowrite noundef %#4) nofree memory(argmem: readwrite) {
+#5:
+  %#9 = icmp sgt i32 noundef %#0, 1
+  br i1 %#9, label %#6, label %#8
+
+#6:
+  %#10 = add nsw i32 noundef %#0, 4294967295
+  %#11 = zext nneg i32 %#10 to i64
+  br label %#7
+
+#7:
+  %#12 = phi i64 [ 0, %#6 ], [ %#22, %#7 ]
+  %#13 = gep inbounds ptr nocapture noundef %#2, 4 x i64 %#12
+  %#14 = load float, ptr %#13, align 4
+  %#15 = gep inbounds ptr nocapture nowrite noundef %#3, 4 x i64 %#12
+  %#16 = load float, ptr %#15, align 4
+  %#17 = fmul float %#14, %#16
+  %#18 = gep inbounds ptr nocapture nowrite noundef %#4, 4 x i64 %#12
+  %#19 = load float, ptr %#18, align 4
+  %#20 = fmul float %#17, %#19
+  %#21 = gep inbounds ptr nocapture noundef %#1, 4 x i64 %#12
+  store float %#20, ptr %#21, align 4
+  %#22 = add nsw nuw i64 %#12, 1
+  %#23 = gep inbounds ptr nocapture noundef %#1, 4 x i64 %#22
+  %#24 = load float, ptr %#23, align 4
+  %#25 = fmul float %#20, %#24
+  %#26 = load float, ptr %#18, align 4
+  %#27 = fmul float %#25, %#26
+  store float %#27, ptr %#13, align 4
+  %#28 = icmp eq i64 %#22, %#11
+  br i1 %#28, label %#8, label %#7
+
+#8:
+  ret void
+}
+Transformation seems to be correct! (syntactically equal)
+
+
+----------------------------------------
+define void @f(ptr nocapture noundef %#0, ptr nocapture noundef %#1, ptr nocapture nowrite noundef %#2, ptr nocapture nowrite noundef %#3) nofree willreturn memory(argmem: readwrite) {
+#4:
+  %#5 = load float, ptr nocapture noundef %#1, align 4
+  %#6 = load float, ptr nocapture nowrite noundef %#2, align 4
+  %#7 = fmul float %#5, %#6
+  %#8 = load float, ptr nocapture nowrite noundef %#3, align 4
+  %#9 = fmul float %#7, %#8
+  store float %#9, ptr nocapture noundef %#0, align 4
+  %#10 = gep inbounds ptr nocapture noundef %#0, 4 x i64 1
+  %#11 = load float, ptr %#10, align 4
+  %#12 = fmul float %#9, %#11
+  %#13 = load float, ptr nocapture nowrite noundef %#3, align 4
+  %#14 = fmul float %#12, %#13
+  store float %#14, ptr nocapture noundef %#1, align 4
+  ret void
+}
+=>
+define void @f(ptr nocapture noundef %#0, ptr nocapture noundef %#1, ptr nocapture nowrite noundef %#2, ptr nocapture nowrite noundef %#3) nofree willreturn memory(argmem: readwrite) {
+#4:
+  %#5 = load float, ptr nocapture noundef %#1, align 4
+  %#6 = load float, ptr nocapture nowrite noundef %#2, align 4
+  %#7 = fmul float %#5, %#6
+  %#8 = load float, ptr nocapture nowrite noundef %#3, align 4
+  %#9 = fmul float %#7, %#8
+  store float %#9, ptr nocapture noundef %#0, align 4
+  %#10 = gep inbounds ptr nocapture noundef %#0, 4 x i64 1
+  %#11 = load float, ptr %#10, align 4
+  %#12 = fmul float %#9, %#11
+  %#13 = load float, ptr nocapture nowrite noundef %#3, align 4
+  %#14 = fmul float %#12, %#13
+  store float %#14, ptr nocapture noundef %#1, align 4
+  ret void
+}
+Transformation seems to be correct! (syntactically equal)
+
+Summary:
+  2 correct transformations
+  0 incorrect transformations
+  0 failed-to-prove transformations
+  0 Alive2 errors
+
+=== CASE F: Negative proof — s128 coupled index rewrite (LEN=4, aliasing!) ===
+
+----------------------------------------
+define void @s128(i32 noundef %#0, ptr nocapture noread noundef %#1, ptr nocapture noundef %#2, ptr nocapture nowrite noundef %#3, ptr nocapture nowrite noundef %#4) nofree memory(argmem: readwrite) {
+#5:
+  %#13 = icmp sgt i32 noundef %#0, 1
+  br i1 %#13, label %#6, label %#12
+
+#6:
+  %#14 = lshr i32 noundef %#0, 1
+  %#15 = zext nneg i32 %#14 to i64
+  %#16 = and i64 %#15, 1
+  %#17 = icmp eq i32 %#14, 1
+  br i1 %#17, label %#10, label %#7
+
+#7:
+  %#18 = and i64 %#15, 1073741822
+  br label %#8
+
+#8:
+  %#19 = phi i64 [ -1, %#7 ], [ %#40, %#8 ]
+  %#20 = phi i64 [ 0, %#7 ], [ %#44, %#8 ]
+  %#21 = phi i64 [ 0, %#7 ], [ %#45, %#8 ]
+  %#22 = add nsw i64 %#19, 1
+  %#23 = gep inbounds ptr nocapture noundef %#2, 4 x i64 %#22
+  %#24 = load float, ptr %#23, align 4
+  %#25 = gep inbounds ptr nocapture nowrite noundef %#4, 4 x i64 %#20
+  %#26 = load float, ptr %#25, align 4
+  %#27 = fsub float %#24, %#26
+  %#28 = gep inbounds ptr nocapture noread noundef %#1, 4 x i64 %#20
+  store float %#27, ptr %#28, align 4
+  %#29 = gep inbounds ptr nocapture nowrite noundef %#3, 4 x i64 %#22
+  %#30 = load float, ptr %#29, align 4
+  %#31 = fadd float %#27, %#30
+  store float %#31, ptr %#23, align 4
+  %#32 = or disjoint i64 %#20, 1
+  %#33 = add nsw i64 %#19, 3
+  %#34 = gep inbounds ptr nocapture noundef %#2, 4 x i64 %#33
+  %#35 = load float, ptr %#34, align 4
+  %#36 = gep inbounds ptr nocapture nowrite noundef %#4, 4 x i64 %#32
+  %#37 = load float, ptr %#36, align 4
+  %#38 = fsub float %#35, %#37
+  %#39 = gep inbounds ptr nocapture noread noundef %#1, 4 x i64 %#32
+  store float %#38, ptr %#39, align 4
+  %#40 = add nsw i64 %#19, 4
+  %#41 = gep inbounds ptr nocapture nowrite noundef %#3, 4 x i64 %#33
+  %#42 = load float, ptr %#41, align 4
+  %#43 = fadd float %#38, %#42
+  store float %#43, ptr %#34, align 4
+  %#44 = add nsw nuw i64 %#20, 2
+  %#45 = add i64 %#21, 2
+  %#46 = icmp eq i64 %#45, %#18
+  br i1 %#46, label %#9, label %#8
+
+#9:
+  %#47 = add nsw i64 %#19, 5
+  br label %#10
+
+#10:
+  %#48 = phi i64 [ 0, %#6 ], [ %#47, %#9 ]
+  %#49 = phi i64 [ 0, %#6 ], [ %#44, %#9 ]
+  %#50 = icmp eq i64 %#16, 0
+  br i1 %#50, label %#12, label %#11
+
+#11:
+  %#51 = gep inbounds ptr nocapture noundef %#2, 4 x i64 %#48
+  %#52 = load float, ptr %#51, align 4
+  %#53 = gep inbounds ptr nocapture nowrite noundef %#4, 4 x i64 %#49
+  %#54 = load float, ptr %#53, align 4
+  %#55 = fsub float %#52, %#54
+  %#56 = gep inbounds ptr nocapture noread noundef %#1, 4 x i64 %#49
+  store float %#55, ptr %#56, align 4
+  %#57 = gep inbounds ptr nocapture nowrite noundef %#3, 4 x i64 %#48
+  %#58 = load float, ptr %#57, align 4
+  %#59 = fadd float %#55, %#58
+  store float %#59, ptr %#51, align 4
+  br label %#12
+
+#12:
+  ret void
+}
+=>
+define void @s128(i32 noundef %#0, ptr nocapture noundef %#1, ptr nocapture noundef %#2, ptr nocapture nowrite noundef %#3, ptr nocapture nowrite noundef %#4) nofree memory(argmem: readwrite) {
+#5:
+  %#18 = icmp sgt i32 noundef %#0, 1
+  br i1 %#18, label %#6, label %#17
+
+#6:
+  %#19 = sdiv i32 noundef %#0, 2
+  %#20 = zext nneg i32 %#19 to i64
+  %#21 = add nsw i64 %#20, -1
+  %#22 = and i64 %#20, 1
+  %#23 = icmp eq i64 %#21, 0
+  br i1 %#23, label %#9, label %#7
+
+#7:
+  %#24 = and i64 %#20, 1073741822
+  br label %#8
+
+#8:
+  %#25 = phi i64 [ 0, %#7 ], [ %#42, %#8 ]
+  %#26 = phi i64 [ 0, %#7 ], [ %#43, %#8 ]
+  %#27 = shl nsw nuw i64 %#25, 1
+  %#28 = gep inbounds ptr nocapture noundef %#2, 4 x i64 %#27
+  %#29 = load float, ptr %#28, align 4
+  %#30 = gep inbounds ptr nocapture nowrite noundef %#4, 4 x i64 %#25
+  %#31 = load float, ptr %#30, align 4
+  %#32 = fsub float %#29, %#31
+  %#33 = gep inbounds ptr nocapture noundef %#1, 4 x i64 %#25
+  store float %#32, ptr %#33, align 4
+  %#34 = or disjoint i64 %#25, 1
+  %#35 = shl nsw nuw i64 %#34, 1
+  %#36 = gep inbounds ptr nocapture noundef %#2, 4 x i64 %#35
+  %#37 = load float, ptr %#36, align 4
+  %#38 = gep inbounds ptr nocapture nowrite noundef %#4, 4 x i64 %#34
+  %#39 = load float, ptr %#38, align 4
+  %#40 = fsub float %#37, %#39
+  %#41 = gep inbounds ptr nocapture noundef %#1, 4 x i64 %#34
+  store float %#40, ptr %#41, align 4
+  %#42 = add nsw nuw i64 %#25, 2
+  %#43 = add i64 %#26, 2
+  %#44 = icmp eq i64 %#43, %#24
+  br i1 %#44, label %#9, label %#8
+
+#9:
+  %#45 = phi i64 [ 0, %#6 ], [ %#42, %#8 ]
+  %#46 = icmp eq i64 %#22, 0
+  br i1 %#46, label %#11, label %#10
+
+#10:
+  %#47 = shl nsw nuw i64 %#45, 1
+  %#48 = gep inbounds ptr nocapture noundef %#2, 4 x i64 %#47
+  %#49 = load float, ptr %#48, align 4
+  %#50 = gep inbounds ptr nocapture nowrite noundef %#4, 4 x i64 %#45
+  %#51 = load float, ptr %#50, align 4
+  %#52 = fsub float %#49, %#51
+  %#53 = gep inbounds ptr nocapture noundef %#1, 4 x i64 %#45
+  store float %#52, ptr %#53, align 4
+  br label %#11
+
+#11:
+  br i1 %#18, label %#12, label %#17
+
+#12:
+  %#54 = and i64 %#20, 1
+  %#55 = icmp eq i64 %#21, 0
+  br i1 %#55, label %#15, label %#13
+
+#13:
+  %#56 = and i64 %#20, 1073741822
+  br label %#14
+
+#14:
+  %#57 = phi i64 [ 0, %#13 ], [ %#74, %#14 ]
+  %#58 = phi i64 [ 0, %#13 ], [ %#75, %#14 ]
+  %#59 = shl nsw nuw i64 %#57, 1
+  %#60 = gep inbounds ptr nocapture noundef %#1, 4 x i64 %#57
+  %#61 = load float, ptr %#60, align 4
+  %#62 = gep inbounds ptr nocapture nowrite noundef %#3, 4 x i64 %#59
+  %#63 = load float, ptr %#62, align 4
+  %#64 = fadd float %#61, %#63
+  %#65 = gep inbounds ptr nocapture noundef %#2, 4 x i64 %#59
+  store float %#64, ptr %#65, align 4
+  %#66 = or disjoint i64 %#57, 1
+  %#67 = shl nsw nuw i64 %#66, 1
+  %#68 = gep inbounds ptr nocapture noundef %#1, 4 x i64 %#66
+  %#69 = load float, ptr %#68, align 4
+  %#70 = gep inbounds ptr nocapture nowrite noundef %#3, 4 x i64 %#67
+  %#71 = load float, ptr %#70, align 4
+  %#72 = fadd float %#69, %#71
+  %#73 = gep inbounds ptr nocapture noundef %#2, 4 x i64 %#67
+  store float %#72, ptr %#73, align 4
+  %#74 = add nsw nuw i64 %#57, 2
+  %#75 = add i64 %#58, 2
+  %#76 = icmp eq i64 %#75, %#56
+  br i1 %#76, label %#15, label %#14
+
+#15:
+  %#77 = phi i64 [ 0, %#12 ], [ %#74, %#14 ]
+  %#78 = icmp eq i64 %#54, 0
+  br i1 %#78, label %#17, label %#16
+
+#16:
+  %#79 = shl nsw nuw i64 %#77, 1
+  %#80 = gep inbounds ptr nocapture noundef %#1, 4 x i64 %#77
+  %#81 = load float, ptr %#80, align 4
+  %#82 = gep inbounds ptr nocapture nowrite noundef %#3, 4 x i64 %#79
+  %#83 = load float, ptr %#82, align 4
+  %#84 = fadd float %#81, %#83
+  %#85 = gep inbounds ptr nocapture noundef %#2, 4 x i64 %#79
+  store float %#84, ptr %#85, align 4
+  br label %#17
+
+#17:
+  ret void
+}
+ERROR: Timeout
+
+
+----------------------------------------
+define void @f(ptr nocapture noread noundef %#0, ptr nocapture noundef %#1, ptr nocapture nowrite noundef %#2, ptr nocapture nowrite noundef %#3) nofree willreturn memory(argmem: readwrite) {
+#4:
+  %#5 = load float, ptr nocapture noundef %#1, align 4
+  %#6 = load float, ptr nocapture nowrite noundef %#3, align 4
+  %#7 = fsub float %#5, %#6
+  store float %#7, ptr nocapture noread noundef %#0, align 4
+  %#8 = load float, ptr nocapture nowrite noundef %#2, align 4
+  %#9 = fadd float %#7, %#8
+  store float %#9, ptr nocapture noundef %#1, align 4
+  %#10 = gep inbounds ptr nocapture noundef %#1, 4 x i64 2
+  %#11 = load float, ptr %#10, align 4
+  %#12 = gep inbounds ptr nocapture nowrite noundef %#3, 4 x i64 1
+  %#13 = load float, ptr %#12, align 4
+  %#14 = fsub float %#11, %#13
+  %#15 = gep inbounds ptr nocapture noread noundef %#0, 4 x i64 1
+  store float %#14, ptr %#15, align 4
+  %#16 = gep inbounds ptr nocapture nowrite noundef %#2, 4 x i64 2
+  %#17 = load float, ptr %#16, align 4
+  %#18 = fadd float %#14, %#17
+  store float %#18, ptr %#10, align 4
+  ret void
+}
+=>
+define void @f(ptr nocapture noundef %#0, ptr nocapture noundef %#1, ptr nocapture nowrite noundef %#2, ptr nocapture nowrite noundef %#3) nofree willreturn memory(argmem: readwrite) {
+#4:
+  %#5 = load float, ptr nocapture noundef %#1, align 4
+  %#6 = load float, ptr nocapture nowrite noundef %#3, align 4
+  %#7 = fsub float %#5, %#6
+  store float %#7, ptr nocapture noundef %#0, align 4
+  %#8 = gep inbounds ptr nocapture noundef %#1, 4 x i64 2
+  %#9 = load float, ptr %#8, align 4
+  %#10 = gep inbounds ptr nocapture nowrite noundef %#3, 4 x i64 1
+  %#11 = load float, ptr %#10, align 4
+  %#12 = fsub float %#9, %#11
+  %#13 = gep inbounds ptr nocapture noundef %#0, 4 x i64 1
+  store float %#12, ptr %#13, align 4
+  %#14 = load float, ptr nocapture nowrite noundef %#2, align 4
+  %#15 = fadd float %#7, %#14
+  store float %#15, ptr nocapture noundef %#1, align 4
+  %#16 = load float, ptr %#13, align 4
+  %#17 = gep inbounds ptr nocapture nowrite noundef %#2, 4 x i64 2
+  %#18 = load float, ptr %#17, align 4
+  %#19 = fadd float %#16, %#18
+  store float %#19, ptr %#8, align 4
+  ret void
+}
+ERROR: Timeout
+
+Summary:
+  0 correct transformations
+  0 incorrect transformations
+  2 failed-to-prove transformations
+  0 Alive2 errors
