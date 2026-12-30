@@ -512,8 +512,7 @@
     "arrays": [
       "a",
       "b",
-      "c",
-      "mode"
+      "c"
     ],
     "int_arrays": [
       "mode"

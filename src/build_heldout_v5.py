@@ -337,7 +337,7 @@ void hv_exp_decay(int LEN, float *out, float *x, float *rate) {
     }
 }
 """),
-    ("hv_switch_scale", "hv_switch_scale", ["a", "b", "c", "mode"], ["mode"], "void", "switch", """void hv_switch_scale(int LEN, float *a, float *b, float *c, int *mode) {
+    ("hv_switch_scale", "hv_switch_scale", ["a", "b", "c"], ["mode"], "void", "switch", """void hv_switch_scale(int LEN, float *a, float *b, float *c, int *mode) {
     for (int i = 0; i < LEN; i++) {
         switch (mode[i] & 3) {
             case 0: a[i] += b[i]; break;
