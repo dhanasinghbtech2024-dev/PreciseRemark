@@ -43,7 +43,7 @@
 \maketitle
 
 \begin{abstract}
-AI coding agents increasingly refactor C loops to trigger trusted compiler auto-vectorization, yet compiler optimization remarks remain poorly aligned with machine agents. Building on Deo et al.\ (CoDAIM~2026) and Deo's CANARY thesis (\texttt{NU-CS-2026-29}, June~2026), we implement \textsc{PreciseRemarks}, a read-only LLVM~18 pass plugin (\texttt{PreservedAnalyses::all()}) spanning five blocker classes, and evaluate it across 3,897 zero-API-failure single-model trials, runtime microbenchmarks, a 68-kernel manual accuracy audit, hardened differential tests, and bounded Alive2 proofs. Under Clang~18.1.8 \texttt{-O3} on 46 verified live TSVC loops, separating shortcut-free source rewrites (\textsc{PURE\_SOURCE}) exposes a 2.7--30.4$\times$ \texttt{\#pragma} confound in Clang's default remarks. \textsc{PreciseRemarks}~v3 achieves 44.9\% (\texttt{gemini-3.5-flash-lite}, per-loop Wilcoxon $p=0.0668$ vs.\ none; Holm $p=0.0016$ vs.\ vague) and 45.7\% (unseen \texttt{gemini-3.1-flash-lite}, $p=0.0072$ vs.\ none). Disaggregating the 14 loops solved natively by \texttt{-O3 -march=native} shows nearly all no-remark gains reside there; on 43 native-hard loops (including 11 restored kernels), \textsc{PreciseRemarks} beats Clang default remarks (25.2\% vs.\ 17.4\%, $p=0.031$, 3.3$\times$ fewer pragmas) while matching \texttt{no\_remarks} (25.6\%). A 324-trial ablation shows concise pass-routed prescriptions (81.5\%) beat full remarks (71.3\%, $p=0.034$) and generic masking tips on dependence loops (79.2\% vs.\ 50.0\%). Alive2 and strict testing expose IEEE-754 masking violations alongside 1.98--4.58$\times$ median speedups.
+AI coding agents increasingly refactor C loops to trigger trusted compiler auto-vectorization, yet compiler optimization remarks remain poorly aligned with machine agents. Building on Deo et al.\ (CoDAIM~2026) and Deo's CANARY thesis (\texttt{NU-CS-2026-29}, June~2026), we implement \textsc{PreciseRemarks}, a read-only LLVM~18 pass plugin (\texttt{PreservedAnalyses::all()}) spanning five blocker classes, and evaluate it across 5,937 zero-failure trials on three models---two Gemini Flash-lite models and open-weight \texttt{Qwen2.5-Coder-7B-Instruct}---alongside runtime microbenchmarks, a 68-kernel manual audit, hardened differential tests, and bounded Alive2 proofs. Under Clang~18.1.8 \texttt{-O3}, separating shortcut-free rewrites (\textsc{PURE\_SOURCE}) exposes a 2.7--30.4$\times$ \texttt{\#pragma} confound in Clang's default remarks. Gains scale strongly with model capacity: on \texttt{Qwen2.5-Coder-7B-Instruct} (2,040 trials, 0.0\% pragmas), \textsc{PreciseRemarks}~v4 lifts \texttt{PURE\_SOURCE} from 4.7\% to 24.4\% on all 57 TSVC loops (Holm $p=0.0047$), triples performance on the 32 native-hard loops (7.8\% to 22.2\%, $p=0.033$), and lifts untouched PolyBench/HPC from 1.8\% to 28.2\% ($p=0.046$). On stronger Gemini models, gains concentrate in 14 cost-model loops solved by \texttt{-march=native}; across 43 native-hard loops, v4 beats Clang remarks (25.2\% vs.\ 17.4\%, $p=0.031$, 3.3$\times$ fewer pragmas). A 324-trial ablation shows concise prescriptions (81.5\%) beat full remarks (71.3\%, $p=0.034$) and generic tips on dependence loops (79.2\% vs.\ 50.0\%). Alive2 and strict testing expose IEEE-754 masking and aliasing failures alongside 1.98--4.58$\times$ median speedups.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -77,7 +77,7 @@ We contribute a rigorous, transparently reported empirical study of automated LL
 \begin{enumerate}
   \item \textbf{Read-Only Five-Stage LLVM~18 Plugin (\textsc{PreciseRemarks}):} Extends beyond \texttt{UnsafeDep}~\cite{deo2026canary} to cover memory dependences (true IR temporal order, \texttt{-g} source expressions, \texttt{distributable-raw} read-and-written hazards), carried/live-out scalars, LAA/libcall failures (\texttt{sinf}/\texttt{cosf}), structural switches/early exits, and lowering-aware cost-model cues, preserving byte-identical assembly (10/10 verified) and 0/21 false alarms on already-vectorized loops.
   \item \textbf{Manual 68-Kernel Remark-Accuracy Audit:} Beyond 100\% emission coverage, manual auditing across 46 core TSVC, 11 restored TSVC (9 reductions + \texttt{s442} + \texttt{s451}), and 11 held-out PolyBench/HPC kernels classifies \textbf{49/68 (72.1\%) accurate}, \textbf{14/68 (20.6\%) partial}, and \textbf{5/68 (7.4\%) misclassified}.
-  \item \textbf{Shortcut-Free, Target-Controlled Evaluation (3,897 Zero-API-Failure Trials):} Using loop-level paired Wilcoxon, paired $t$-tests, sign tests, 10k cluster-bootstrap 95\% CIs, and Holm--Bonferroni correction, we expose the \texttt{Native-14} vs.\ \texttt{Hard-32} split and re-run 43 live unvectorized TSVC kernels under \texttt{-O3 -march=native} (774 trials).
+  \item \textbf{Shortcut-Free, Multi-Model Evaluation (5,937 Zero-Failure Trials):} Across two commercial Gemini models (3,897 trials) and open-weight \texttt{Qwen2.5-Coder-7B-Instruct}~\cite{qwen2024coder} (2,040 trials), using loop-level paired Wilcoxon, paired $t$-tests, sign tests, 10k cluster-bootstrap 95\% CIs, and Holm--Bonferroni correction, we reveal a sharp model-capacity effect: \textsc{PreciseRemarks} boosts \texttt{Qwen2.5-Coder-7B} across cost-model, \texttt{Hard-32}, and PolyBench/HPC kernels (all with 0.0\% pragmas), while Gemini gains concentrate in \texttt{Native-14}.
   \item \textbf{Prescription-vs.-Diagnosis Ablation (324 Trials):} Separating diagnosis-only, suggestion-only, full remarks, and a fixed generic masking tip shows that concise, pass-routed prescriptions (\textbf{81.5\%}) outperform verbose full remarks (71.3\%, $p_{\text{wil}}=0.034$) and dominate on pure memory-dependence loops (\textbf{79.2\%} vs.\ 50.0\% generic tip).
   \item \textbf{Held-Out PolyBench/HPC, Runtime Speedup, and Alive2 Proofs:} Across 198 untouched PolyBench/HPC trials, 82 benchmarked \textsc{PURE\_SOURCE} winners, and bounded Alive2 checks, we report real speedups (medians 1.98--4.58$\times$, peak 31.4$\times$) alongside real regressions ($<1\times$), \texttt{NaN}/\texttt{Inf} failures, aliasing hazards, and exact Z3 counterexamples.
 \end{enumerate}
@@ -205,11 +205,11 @@ Held-Out PolyBench/HPC & 11 & 5 (45.5\%) & 6 (54.5\%) & 0 (0.0\%) \\
 Specific non-accurate cases are informative: (i)~on \texttt{HARD-46}, \texttt{s123/s341/s342} detect the carried index \texttt{j} but emit a generic peel hint instead of stream-compaction advice, \texttt{s161/s1161} print IR sink names at line~0:0, \texttt{s276} loses \texttt{DebugLoc} on \texttt{select}, and \texttt{s4117} gives a generic LAA suggestion; (ii)~on \texttt{RESTORED-11}, \texttt{s314/s315/s316/s331/s352} (min/max/argmax/last-match/unrolled dot) are misclassified as \texttt{live-out-scalar}, and \texttt{s3111} omits the reduction fast-math constraint; (iii)~on \texttt{HELDOUT-11}, our harness's dynamic \texttt{while ((N+1)*(N+1)<=LEN) N++;} loop emits an extra \texttt{early-exit} remark on 6 kernels, and \texttt{pb\_seidel2d} repeats its RAW remark 4 times across lines 7--8.
 
 \subsection{Experiment Suite and Statistical Methodology}
-All 3,897 trials use single-model pinning (\texttt{--strict-model}), key rotation solely from \texttt{.env} (zero hardcoded keys), an identical \texttt{SYSTEM\_PROMPT}, up to three syntax-only retries via \texttt{clang-18 -fsyntax-only}, and zero API failures (Table~\ref{tab:suite}).
+All 3,897 Gemini trials use single-model pinning (\texttt{--strict-model}), key rotation solely from \texttt{.env} (zero hardcoded keys), an identical \texttt{SYSTEM\_PROMPT}, up to three syntax-only retries via \texttt{clang-18 -fsyntax-only}, and zero API failures. An additional 2,040 trials execute \texttt{Qwen/Qwen2.5-Coder-7B-Instruct}~\cite{qwen2024coder} locally via \texttt{vLLM} on Kaggle T4$\times$2 with the exact same prompt, verifier, and retry budget (zero errors), yielding 5,937 total trials (Table~\ref{tab:suite}).
 
 \begin{table}[t]
 \centering
-\caption{Complete Experimental Suite (3,897 Zero-API-Failure Trials)}
+\caption{Complete Experimental Suite (5,937 Zero-Failure Trials)}
 \label{tab:suite}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -222,8 +222,9 @@ Unseen model v3 & \texttt{3.1-lite}, \texttt{-O3} & 46 & 828 \\
 Component ablation & \texttt{3.5-lite}, \texttt{-O3} & 18 & 324 \\
 Held-out PolyBench/HPC & \texttt{3.5-lite}, \texttt{-O3} & 11 & 198 \\
 Native target + restored & \texttt{3.5-lite}, \texttt{-march=native} & 43 & 774 \\
+Open-weight TSVC+HO & \texttt{Qwen2.5-7B}, \texttt{-O3} & 57 + 11 & 2,040 \\
 \midrule
-\textbf{Total} & & & \textbf{3,897} \\
+\textbf{Total} & & & \textbf{5,937} \\
 \bottomrule
 \end{tabular}
 \vspace{-4pt}
@@ -303,6 +304,15 @@ Ablation: full v3 vs.\ \texttt{generic\_mask} & 18 & 71.3\% vs.\ 65.7\% & $+5.6$
 \texttt{NAT43} v4 vs.\ vague (\texttt{-march=native}) & 43 & 25.2\% vs.\ 17.4\% & $+7.8$ [$+1.6, +15.5$] & 10/3/30 & \textbf{0.0309} & 0.0619 & 0.0397 / 0.092 \\
 \texttt{HELDOUT11} v4 vs.\ none (\texttt{-O3}) & 11 & 22.7\% vs.\ 19.7\% & $+3.0$ [$-22.7, +27.3$] & 2/1/8 & 1.0000 & 1.0000 & 0.8239 / 1.000 \\
 \texttt{HELDOUT11} v4 vs.\ vague (\texttt{-O3}) & 11 & 22.7\% vs.\ 21.2\% & $+1.5$ [$-27.3, +30.3$] & 3/2/6 & 0.8918 & 1.0000 & 0.9223 / 1.000 \\
+\midrule
+Q7B v4 vs.\ none (\texttt{HARD57}, \texttt{-O3}) & 57 & 24.4\% vs.\ 4.7\% & $+19.6$ [$+9.8, +30.2$] & 19/4/34 & 0.0006 & \textbf{0.0047} & 0.0004 / 0.003 \\
+Q7B v4 vs.\ vague (\texttt{HARD57}, \texttt{-O3}) & 57 & 24.4\% vs.\ 4.4\% & $+20.0$ [$+10.7, +30.2$] & 20/5/32 & 0.0005 & \textbf{0.0047} & 0.0002 / 0.004 \\
+Q7B v4 vs.\ none (\texttt{HARD46}, \texttt{-O3}) & 46 & 30.2\% vs.\ 5.9\% & $+24.3$ [$+12.4, +36.7$] & 19/4/23 & 0.0006 & \textbf{0.0047} & 0.0003 / 0.003 \\
+Q7B v4 vs.\ none (\texttt{NAT14}, \texttt{-O3}) & 14 & 48.6\% vs.\ 1.4\% & $+47.1$ [$+23.6, +70.0$] & 9/1/4 & 0.0077 & \textbf{0.0384} & 0.0022 / 0.021 \\
+Q7B v4 vs.\ none (\texttt{HARD32}, \texttt{-O3}) & 32 & 22.2\% vs.\ 7.8\% & $+14.4$ [$+2.5, +27.5$] & 10/3/19 & \textbf{0.0326} & 0.0977 & 0.0351 / 0.092 \\
+Q7B v4 vs.\ vague (\texttt{HARD32}, \texttt{-O3}) & 32 & 22.2\% vs.\ 5.6\% & $+16.6$ [$+5.3, +29.7$] & 11/3/18 & \textbf{0.0166} & 0.0665 & 0.0134 / 0.057 \\
+Q7B v4 vs.\ none (\texttt{HELDOUT11}, \texttt{-O3}) & 11 & 28.2\% vs.\ 1.8\% & $+26.4$ [$+6.4, +49.1$] & 5/1/5 & \textbf{0.0464} & 0.0977 & 0.0407 / 0.219 \\
+Q7B v4 vs.\ vague (\texttt{HELDOUT11}, \texttt{-O3}) & 11 & 28.2\% vs.\ 0.9\% & $+27.3$ [$+8.2, +49.1$] & 5/0/6 & \textbf{0.0431} & 0.0977 & 0.0321 / 0.063 \\
 \bottomrule
 \end{tabular}
 \vspace{-4pt}
@@ -323,6 +333,58 @@ On \texttt{RESTORED-11} alone, \emph{virtually zero} trials achieve shortcut-fre
   \caption{TSVC \texttt{Native-Hard-43} (\texttt{-O3 -march=native}, 774 trials, 0 API failures): \textsc{PreciseRemarks} outperforms Clang default remarks ($+7.8$\,pp, $p_{\text{wil}}=0.031$) with 3.3$\times$ fewer pragmas, while matching \texttt{no\_remarks}.}
   \label{fig:nat43}
 \end{figure}
+
+\subsection{Open-Weight Replication: \texttt{Qwen2.5-Coder-7B-Instruct} (2,040 Trials)}
+To match Deo et al.'s open-weight model family~\cite{deo2026remarks,qwen2024coder} without commercial APIs, we ran all 57 live TSVC kernels and all 11 untouched PolyBench/HPC kernels through \texttt{Qwen/Qwen2.5-Coder-7B-Instruct} via \texttt{vLLM} ($T\in\{0.2, 0.8\}$, 5 trials each, Clang~18.1.8 \texttt{-O3}, 0 errors; Table~\ref{tab:qwen} and Fig.~\ref{fig:qwen}).
+
+\begin{table*}[t]
+\centering
+\caption{Open-Weight \texttt{Qwen2.5-Coder-7B-Instruct} Results Under \texttt{-O3} (2,040 Zero-Error Trials, Strict-Safety Funnel Included)}
+\label{tab:qwen}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+\textbf{Suite ($n$/cond.)} & \textbf{Condition} & \textbf{PURE\_SOURCE} & \textbf{+NaN/Inf} & \textbf{+NI+Overlap} & \textbf{SEM\_ERR/Vec} & \textbf{prag\%} & \textbf{restr\%} \\
+\midrule
+\multirow{3}{*}{\texttt{HARD-57} (570)}
+ & No Remarks & 27 (4.7\%) & 27 (4.7\%) & 27 (4.7\%) & 55/82 (67.1\%) & 0.0\% & 0.0\% \\
+ & Vague (Clang) & 25 (4.4\%) & 24 (4.2\%) & 24 (4.2\%) & 75/115 (65.2\%) & 4.2\% & 0.0\% \\
+ & \textbf{\textsc{PreciseRemarks}~v4} & \textbf{139 (24.4\%)} & \textbf{82 (14.4\%)} & \textbf{60 (10.5\%)} & \textbf{90/229 (39.3\%)} & \textbf{0.0\%} & \textbf{0.0\%} \\
+\midrule
+\multirow{3}{*}{\texttt{HARD-32} (320)}
+ & No Remarks & 25 (7.8\%) & 25 (7.8\%) & 25 (7.8\%) & 36/61 (59.0\%) & 0.0\% & 0.0\% \\
+ & Vague (Clang) & 18 (5.6\%) & 18 (5.6\%) & 18 (5.6\%) & 48/67 (71.6\%) & 0.3\% & 0.0\% \\
+ & \textbf{\textsc{PreciseRemarks}~v4} & \textbf{71 (22.2\%)} & \textbf{71 (22.2\%)} & \textbf{52 (16.2\%)} & \textbf{43/114 (37.7\%)} & \textbf{0.0\%} & \textbf{0.0\%} \\
+\midrule
+\multirow{3}{*}{\texttt{NATIVE-14} (140)}
+ & No Remarks & 2 (1.4\%) & 2 (1.4\%) & 2 (1.4\%) & 19/21 (90.5\%) & 0.0\% & 0.0\% \\
+ & Vague (Clang) & 7 (5.0\%) & 6 (4.3\%) & 6 (4.3\%) & 19/26 (73.1\%) & 0.0\% & 0.0\% \\
+ & \textbf{\textsc{PreciseRemarks}~v4} & \textbf{68 (48.6\%)} & 11 (7.9\%) & 8 (5.7\%) & \textbf{47/115 (40.9\%)} & \textbf{0.0\%} & \textbf{0.0\%} \\
+\midrule
+\multirow{3}{*}{\texttt{HELDOUT-11} (110)}
+ & No Remarks & 2 (1.8\%) & 2 (1.8\%) & 0 (0.0\%) & 5/7 (71.4\%) & 0.0\% & 0.0\% \\
+ & Vague (Clang) & 1 (0.9\%) & 1 (0.9\%) & 0 (0.0\%) & 8/9 (88.9\%) & 0.0\% & 0.0\% \\
+ & \textbf{\textsc{PreciseRemarks}~v4} & \textbf{31 (28.2\%)} & \textbf{15 (13.6\%)} & 0 (0.0\%) & \textbf{12/43 (27.9\%)} & \textbf{0.0\%} & \textbf{0.0\%} \\
+\bottomrule
+\end{tabular}
+\vspace{-4pt}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig_qwen7b_v5.pdf}
+  \caption{Open-weight \texttt{Qwen2.5-Coder-7B-Instruct} results (2,040 zero-error trials, \texttt{-O3}, 0.0\% pragmas under v4): (a)~\textsc{PreciseRemarks}~v4 lifts \textsc{PURE\_SOURCE} dramatically on \texttt{Hard-57}, \texttt{Hard-46}, \texttt{Native-14}, \texttt{Hard-32}, and untouched \texttt{Held-Out PolyBench/HPC}; (b)~requiring strict \texttt{NaN/Inf} and overlapping-buffer checks reduces \texttt{Native-14} and \texttt{Held-Out-11} sharply, while \texttt{Hard-32} retains 100\% \texttt{NaN/Inf} compliance (71/71).}
+  \label{fig:qwen}
+\end{figure*}
+
+Four findings reshape how our Gemini results should be interpreted:
+\begin{enumerate}
+  \item \textbf{Strong model-capacity interaction:} Unlike Gemini Flash-lite (whose \texttt{HARD-32} gains over \texttt{no\_remarks} were $+1.6$ to $+2.8$\,pp), \texttt{Qwen2.5-Coder-7B} gains \textbf{$+19.6$\,pp} across all 57 TSVC loops (Holm $p=0.0047$, \texttt{W/L/T=19/4/34}), \textbf{$+24.3$\,pp} on \texttt{HARD-46} (Holm $p=0.0047$), and \textbf{$+14.4$\,pp} on \texttt{HARD-32} ($p_{\text{wil}}=0.0326$, Holm $p=0.0977$, \texttt{W/L/T=10/3/19}), lifting pure memory-dependence loops such as \texttt{s212}, \texttt{s243}, and \texttt{s453} from 0/10 to \textbf{10/10}, \texttt{s241} from 1/10 to \textbf{10/10}, \texttt{s1244} and \texttt{s221} from 0/10 to \textbf{5/10}, and \texttt{s222} from 0/10 to \textbf{3/10}. Stronger models solve more patterns unassisted; compact 7B open-weight models depend far more heavily on explicit, lowering-aware guidance.
+  \item \textbf{Zero pragma reliance and lower conditional error rate:} \textsc{PreciseRemarks}~v4 emits 0.0\% pragmas and 0.0\% \texttt{restrict} across all 680 trials (vs.\ 20.9\% pragmas by Clang default remarks on \texttt{RESTORED-11}, where \textsc{PURE\_SOURCE} is 0/110 in all conditions). While Qwen generates more vectorized attempts under v4 (229 vs.\ 82 on \texttt{HARD-57}), its conditional semantic-error rate among vectorized outputs drops nearly in half: \textbf{39.3\%} (90/229) vs.\ 67.1\% (55/82) none and 65.2\% (75/115) vague.
+  \item \textbf{Substantial held-out transfer with a sharp safety caveat:} On untouched PolyBench/HPC-11, Qwen jumps from 1.8\% (none) and 0.9\% (vague) to \textbf{28.2\%} (31/110, $p_{\text{wil}}=0.0464$ vs.\ none, $p_{\text{wil}}=0.0431$ vs.\ vague; \texttt{pb\_hist\_clamp} 10/10, \texttt{pb\_stencil\_inplace} 7/10, \texttt{pb\_relu\_accum} 6/10, \texttt{pb\_bicg} 5/10, \texttt{pb\_mvt} 3/10).
+  \item \textbf{Strict soundness still bites:} Requiring \texttt{NaN/Inf} compliance preserves \textsc{PreciseRemarks}'s lead on \texttt{HARD-57} (14.4\% vs.\ 4.7\%, $p_{\text{wil}}=0.0212$) and leaves \texttt{HARD-32} untouched (71/71 pass, 22.2\% vs.\ 7.8\%, $p_{\text{wil}}=0.0326$), but drops \texttt{NATIVE-14} from 48.6\% to 7.9\% due to multiplicative masking. Adding overlapping-buffer checks further leaves \texttt{HARD-57} at 10.5\% vs.\ 4.7\% ($p_{\text{wil}}=0.130$) and drops \texttt{HELDOUT-11} to \textbf{0/110}: \texttt{pb\_bicg} (5), \texttt{pb\_mvt} (3), and \texttt{pb\_stencil\_inplace} (7) pass \texttt{NaN/Inf} yet fail aliasing, while \texttt{pb\_hist\_clamp} (10) and \texttt{pb\_relu\_accum} (6) pass aliasing yet fail \texttt{NaN/Inf}. Results are stable across temperatures (\texttt{HARD-57} v4: 24.9\% at $T=0.2$, 23.9\% at $T=0.8$).
+\end{enumerate}
 
 \section{Ablation and Held-Out Generalization}
 \subsection{Diagnosis vs.\ Prescription vs.\ Generic Tip (324 Trials)}
@@ -348,7 +410,7 @@ With \textsc{PreciseRemarks} frozen (zero tuning on PolyBench), we evaluated all
   \item \texttt{vague\_remarks}: 14/66 (21.2\% \textsc{PURE\_SOURCE}), 33.3\% pragma, 0.0\% restrict.
   \item \textsc{PreciseRemarks}~v4: \textbf{15/66 (22.7\% \textsc{PURE\_SOURCE})}, \textbf{12.1\% pragma} (2.8$\times$ fewer than vague), 0.0\% restrict, median speedup \textbf{3.57$\times$} (vs.\ 2.20$\times$ none / 1.78$\times$ vague; 0 regressions $<1\times$ among measured runs, $n=9$).
 \end{itemize}
-Per-kernel outcomes are mixed: \textsc{PreciseRemarks} excels on \texttt{pb\_relu\_accum} (1/6 none, 0/6 vague with 6/6 pragmas $\rightarrow$ \textbf{6/6}) and \texttt{pb\_stencil\_inplace} (0/6 $\rightarrow$ \textbf{3/6}), and matches \texttt{pb\_hist\_clamp} (6/6), but regresses on \texttt{pb\_prefix\_sum} (6/6 none $\rightarrow$ 0/6, where ``rewrite as a blocked prefix/scan'' steered the model away from a simpler vectorizable idiom) and \texttt{pb\_bicg} (6/6 vague $\rightarrow$ 0/6). Overall differences on $L=11$ are not statistically significant ($p_{\text{wil}}\ge 0.89$).
+Per-kernel outcomes on \texttt{3.5-lite} are mixed: \textsc{PreciseRemarks} excels on \texttt{pb\_relu\_accum} (1/6 none, 0/6 vague with 6/6 pragmas $\rightarrow$ \textbf{6/6}) and \texttt{pb\_stencil\_inplace} (0/6 $\rightarrow$ \textbf{3/6}), and matches \texttt{pb\_hist\_clamp} (6/6), but regresses on \texttt{pb\_prefix\_sum} (6/6 none $\rightarrow$ 0/6, where ``rewrite as a blocked prefix/scan'' steered the model away from a simpler vectorizable idiom) and \texttt{pb\_bicg} (6/6 vague $\rightarrow$ 0/6). Overall Gemini differences on $L=11$ are not statistically significant ($p_{\text{wil}}\ge 0.89$), contrasting sharply with \texttt{Qwen2.5-Coder-7B}'s $+26.4$\,pp \textsc{PURE\_SOURCE} lift ($p_{\text{wil}}=0.0464$) on the exact same frozen plugin and kernels (Section~V-C).
 
 \begin{figure}[t]
   \centering
@@ -443,8 +505,8 @@ On \texttt{gemini-3.1-flash-lite}, 17 of 828 trials compiled and reported vector
 \subsection{Layer~1 (Source Regex) vs.\ Layer~2 (LLVM IR Pass)}
 On the 13 shared recurrence loops ($n=117$/cond., \texttt{3.5-lite}), \texttt{no\_remarks} yields 23.9\% \textsc{PURE\_SOURCE} (64.1\% \textsc{SEM\_ERR}), \texttt{vague\_remarks} 14.5\% (51.3\%), lexical regex Layer~1 29.1\% (61.5\%), Layer~2 \textsc{Pass~v2} 28.2\% (\textbf{40.2\%} \textsc{SEM\_ERR}, $p=0.0016$ vs.\ Layer~1), and \textsc{Pass~v3} \textbf{29.9\%} (44.4\%).
 
-\subsection{Limitations and Open-Weight Evaluation Path}
-Key limitations include: (i)~evaluation uses two commercial Gemini Flash-lite models rather than open-weight Qwen models; to enable reproducible zero-cost replication on free GPUs, our repository includes a turnkey \texttt{vLLM} notebook (\texttt{notebooks/run\_qwen\_coder\_kaggle.ipynb}) targeting \texttt{Qwen/Qwen2.5-Coder-7B-Instruct} on Kaggle T4$\times$2 or Colab T4 (not yet executed due to lack of local GPU); (ii)~Alive2 proofs are bounded (\texttt{LEN=2} or scalarized \texttt{binary16}/\texttt{binary32}) because unbounded floating-point loops exceed Z3 budgets; (iii)~single compiler (Clang/LLVM~18.1.8, without Intel \texttt{icx} or Clang~21); and (iv)~small held-out set ($L=11$).
+\subsection{Limitations and Threats to Validity}
+Key limitations include: (i)~the \texttt{Qwen2.5-Coder-7B-Instruct} run evaluated correctness and strict safety under \texttt{-O3} via Kaggle T4$\times$2 (\texttt{notebooks/run\_qwen\_coder\_kaggle.ipynb}) without \texttt{--bench} runtime timing or \texttt{-march=native}; (ii)~Alive2 proofs are bounded (\texttt{LEN=2} or scalarized \texttt{binary16}/\texttt{binary32}) because unbounded floating-point loops exceed Z3 budgets; (iii)~single compiler (Clang/LLVM~18.1.8, without Intel \texttt{icx} or Clang~21); and (iv)~small held-out set ($L=11$) and single 7B open-weight model family alongside two Gemini Flash-lite models.
 
 \section{Complete 46-Loop Empirical Appendix}
 Table~\ref{tab:appendix} reports exact \textsc{PURE\_SOURCE} counts for all 46 core TSVC loops under default \texttt{-O3}.
@@ -512,7 +574,7 @@ Table~\ref{tab:appendix} reports exact \textsc{PURE\_SOURCE} counts for all 46 c
 \end{table*}
 
 \section{Conclusion}
-We presented \textsc{PreciseRemarks}, a read-only five-stage LLVM~18 pass plugin extending prior single-diagnostic work~\cite{deo2026remarks,deo2026canary}, evaluated across 3,897 zero-API-failure single-model trials, a 68-kernel manual accuracy audit, runtime microbenchmarks, hardened differential tests, and bounded Alive2 proofs. Three practical lessons emerge for compiler--agent co-design: (1)~always control for \texttt{\#pragma} shortcuts and \texttt{-march=native}, as nearly all default-\texttt{-O3} gains over \texttt{no\_remarks} originate in cost-model loops solved by \texttt{-march=native}; (2)~deliver \emph{concise, analysis-routed prescriptions} rather than verbose diagnostics, yielding 81.5\% vs.\ 71.3\% full remarks and 79.2\% vs.\ 50.0\% generic tips on dependence loops; and (3)~pair automated remarks with formal/runtime soundness checks and real timing, because multiplicative masking violates strict IEEE-754 semantics and vectorized code can regress below 1.0$\times$. All code, CSVs, Alive2 transcripts, and the Kaggle \texttt{vLLM} Qwen2.5-Coder notebook are released at \href{https://github.com/dhanasinghbtech2024-dev/PreciseRemark}{github.com/dhanasinghbtech2024-dev/PreciseRemark}.
+We presented \textsc{PreciseRemarks}, a read-only five-stage LLVM~18 pass plugin extending prior single-diagnostic work~\cite{deo2026remarks,deo2026canary}, evaluated across 5,937 zero-failure trials on three models (two Gemini Flash-lite models and open-weight \texttt{Qwen2.5-Coder-7B-Instruct}), a 68-kernel manual accuracy audit, runtime microbenchmarks, hardened differential tests, and bounded Alive2 proofs. Four practical lessons emerge for compiler--agent co-design: (1)~remark benefits depend strongly on model capacity---compact 7B open-weight models gain massively across \texttt{Hard-57} (4.7\% to 24.4\%, Holm $p=0.0047$), \texttt{Hard-32} (7.8\% to 22.2\%, $p=0.033$), and untouched PolyBench/HPC (1.8\% to 28.2\%, $p=0.046$) with 0.0\% pragmas, whereas stronger Gemini models solve more \texttt{Hard-32} loops unassisted; (2)~always control for \texttt{\#pragma} shortcuts and \texttt{-march=native}; (3)~deliver \emph{concise, analysis-routed prescriptions} rather than verbose diagnostics (81.5\% vs.\ 71.3\% full remarks and 79.2\% vs.\ 50.0\% generic tips on dependence loops); and (4)~pair automated remarks with formal/runtime soundness checks and real timing, because multiplicative masking violates strict IEEE-754 semantics, aliasing breaks held-out rewrites, and vectorized code can regress below 1.0$\times$. All code, CSVs, Alive2 transcripts, and the Kaggle \texttt{vLLM} notebook are released at \href{https://github.com/dhanasinghbtech2024-dev/PreciseRemark}{github.com/dhanasinghbtech2024-dev/PreciseRemark}.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

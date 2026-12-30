@@ -200,6 +200,44 @@ def main():
         ]
         print_comparisons(ho_rows, "HELDOUT-11")
 
+    # Open-weight Qwen2.5-Coder-7B-Instruct
+    q_path = ROOT / "results" / "results_qwen25_coder_7b.csv"
+    if q_path.exists():
+        qf = pd.read_csv(q_path)
+        tsvc = qf[qf["suite"] == "loops_hard57"]
+        qho = qf[qf["suite"] == "loops_heldout_o3"]
+        rest11 = set(tsvc["loop"].unique()) - all46
+        print(f"\n=== QWEN2.5-CODER-7B-INSTRUCT ({len(qf)} rows, {qf['model_used'].iloc[0]}) ===")
+        for label, sub in [
+            ("HARD-57", tsvc),
+            ("HARD-46", tsvc[tsvc["loop"].isin(all46)]),
+            ("NATIVE-14", tsvc[tsvc["loop"].isin(NATIVE14)]),
+            ("HARD-32", tsvc[tsvc["loop"].isin(hard32)]),
+            ("RESTORED-11", tsvc[tsvc["loop"].isin(rest11)]),
+            ("HELDOUT-11", qho),
+        ]:
+            print(f"  [{label}]")
+            for c in ["no_remarks", "vague_remarks", "compiler_remarks"]:
+                d = sub[sub["condition"] == c]
+                pure = d["pure_source_ok"].astype(str).str.lower().eq("true").sum()
+                prag = d["used_pragma"].astype(str).str.lower().eq("true").sum()
+                ni = (d["pure_source_ok"].astype(str).str.lower().eq("true") & d["nan_inf_ok"].astype(str).str.lower().eq("true")).sum()
+                ov_ok = d["overlap_ok"].isna() | (d["overlap_ok"].astype(str).str.strip() == "") | d["overlap_ok"].astype(str).str.lower().eq("true")
+                all_s = (d["pure_source_ok"].astype(str).str.lower().eq("true") & d["nan_inf_ok"].astype(str).str.lower().eq("true") & ov_ok).sum()
+                print(f"    {c:17s}: PURE={pure:3d}/{len(d):3d} ({100*pure/len(d):5.1f}%) | +NI={ni:3d} ({100*ni/len(d):4.1f}%) | +NI+OV={all_s:3d} ({100*all_s/len(d):4.1f}%) | pragma={100*prag/len(d):4.1f}%")
+        q_rows = [
+            compare_pair(tsvc[tsvc["condition"] == "compiler_remarks"], tsvc[tsvc["condition"] == "no_remarks"], "pure_source_ok", "Q7B v4 vs none (HARD57)"),
+            compare_pair(tsvc[tsvc["condition"] == "compiler_remarks"], tsvc[tsvc["condition"] == "vague_remarks"], "pure_source_ok", "Q7B v4 vs vague (HARD57)"),
+            compare_pair(tsvc[(tsvc["condition"] == "compiler_remarks") & tsvc["loop"].isin(all46)], tsvc[(tsvc["condition"] == "no_remarks") & tsvc["loop"].isin(all46)], "pure_source_ok", "Q7B v4 vs none (HARD46)"),
+            compare_pair(tsvc[(tsvc["condition"] == "compiler_remarks") & tsvc["loop"].isin(all46)], tsvc[(tsvc["condition"] == "vague_remarks") & tsvc["loop"].isin(all46)], "pure_source_ok", "Q7B v4 vs vague (HARD46)"),
+            compare_pair(tsvc[(tsvc["condition"] == "compiler_remarks") & tsvc["loop"].isin(NATIVE14)], tsvc[(tsvc["condition"] == "no_remarks") & tsvc["loop"].isin(NATIVE14)], "pure_source_ok", "Q7B v4 vs none (NAT14)"),
+            compare_pair(tsvc[(tsvc["condition"] == "compiler_remarks") & tsvc["loop"].isin(hard32)], tsvc[(tsvc["condition"] == "no_remarks") & tsvc["loop"].isin(hard32)], "pure_source_ok", "Q7B v4 vs none (HARD32)"),
+            compare_pair(tsvc[(tsvc["condition"] == "compiler_remarks") & tsvc["loop"].isin(hard32)], tsvc[(tsvc["condition"] == "vague_remarks") & tsvc["loop"].isin(hard32)], "pure_source_ok", "Q7B v4 vs vague (HARD32)"),
+            compare_pair(qho[qho["condition"] == "compiler_remarks"], qho[qho["condition"] == "no_remarks"], "pure_source_ok", "Q7B v4 vs none (HELDOUT11)"),
+            compare_pair(qho[qho["condition"] == "compiler_remarks"], qho[qho["condition"] == "vague_remarks"], "pure_source_ok", "Q7B v4 vs vague (HELDOUT11)"),
+        ]
+        print_comparisons(q_rows, "QWEN2.5-CODER-7B-INSTRUCT (PURE_SOURCE)")
+
 
 if __name__ == "__main__":
     main()

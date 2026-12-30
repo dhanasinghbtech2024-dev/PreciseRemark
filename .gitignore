@@ -18,6 +18,7 @@ results/*.csv
 !results/results_ablation_v4.csv
 !results/results_heldout11_v4.csv
 !results/results_native43_v4.csv
+!results/results_qwen25_coder_7b.csv
 !results/strict_and_speedup_v3.csv
 !results/remark_accuracy_manual_audit.csv
 results/*.bin

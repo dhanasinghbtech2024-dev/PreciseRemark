@@ -207,12 +207,99 @@ def fig_extra_suite(csv_name: str, out_name: str, title: str):
     save_fig(fig, out_name)
 
 
+def fig_qwen7b():
+    p = ROOT / "results" / "results_qwen25_coder_7b.csv"
+    if not p.exists():
+        return
+    df = pd.read_csv(p)
+    v3 = pd.read_csv(ROOT / "results" / "results_hard46_v3_comp.csv")
+    hard46 = set(v3["loop"].unique())
+    hard32 = hard46 - NATIVE14
+    tsvc = df[df["suite"] == "loops_hard57"]
+    rest11 = set(tsvc["loop"].unique()) - hard46
+    held = df[df["suite"] == "loops_heldout_o3"]
+
+    subsets = [
+        ("All-57\nTSVC", tsvc),
+        ("Hard-46\nTSVC", tsvc[tsvc["loop"].isin(hard46)]),
+        ("Native-14\n(cost)", tsvc[tsvc["loop"].isin(NATIVE14)]),
+        ("Hard-32\n(unvec.)", tsvc[tsvc["loop"].isin(hard32)]),
+        ("Rest.-11", tsvc[tsvc["loop"].isin(rest11)]),
+        ("Held-Out\nPoly/HPC", held),
+    ]
+
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.85), gridspec_kw={"width_ratios": [1.45, 1.0]})
+
+    # Panel A: PURE_SOURCE across all subsets
+    x = np.arange(len(subsets))
+    w = 0.26
+    conds = [
+        ("no_remarks", "No Remarks", "#7A869A"),
+        ("vague_remarks", "Vague (Clang)", "#D95F02"),
+        ("compiler_remarks", "PreciseRemarks v4", "#1B7837"),
+    ]
+    for i, (ck, lbl, col) in enumerate(conds):
+        vals = [100.0 * is_true(sub[sub["condition"] == ck]["pure_source_ok"]).mean() for _, sub in subsets]
+        bars = axes[0].bar(x + (i - 1) * w, vals, width=w, color=col, label=lbl, edgecolor="white", linewidth=0.45)
+        for b, v in zip(bars, vals):
+            if v >= 0.05 or ck == "compiler_remarks":
+                axes[0].text(b.get_x() + b.get_width() / 2, v + 1.0, f"{v:.1f}", ha="center", va="bottom", fontsize=5.8, fontweight="bold" if ck == "compiler_remarks" else "normal")
+    axes[0].set_xticks(x)
+    axes[0].set_xticklabels([s[0] for s in subsets], fontsize=6.9)
+    axes[0].set_ylabel("PURE_SOURCE Success (%)")
+    axes[0].set_title("(a) Qwen2.5-Coder-7B: PURE_SOURCE by Suite")
+    axes[0].set_ylim(0, 60)
+    axes[0].grid(axis="y", alpha=0.25, linestyle="--")
+
+    # Panel B: Strict safety breakdown for PreciseRemarks v4 vs No Remarks
+    s_groups = [
+        ("Hard-57", tsvc),
+        ("Nat.-14", tsvc[tsvc["loop"].isin(NATIVE14)]),
+        ("Hard-32", tsvc[tsvc["loop"].isin(hard32)]),
+        ("Held-11", held),
+    ]
+    x2 = np.arange(len(s_groups))
+    w2 = 0.20
+    metrics = [
+        ("PURE", lambda d: is_true(d["pure_source_ok"]), "#1B7837"),
+        ("+NaN/Inf", lambda d: is_true(d["pure_source_ok"]) & is_true(d["nan_inf_ok"]), "#3B6EA5"),
+        ("+Overlap", lambda d: is_true(d["pure_source_ok"]) & is_true(d["nan_inf_ok"]) & (d["overlap_ok"].isna() | (d["overlap_ok"].astype(str).str.strip() == "") | is_true(d["overlap_ok"])), "#6A51A3"),
+    ]
+    for i, (lbl, fn, col) in enumerate(metrics):
+        vals = [100.0 * fn(sub[sub["condition"] == "compiler_remarks"]).mean() for _, sub in s_groups]
+        bars = axes[1].bar(x2 + (i - 1.0) * w2, vals, width=w2, color=col, label=f"v4 {lbl}", edgecolor="white", linewidth=0.45)
+        for j, (b, v) in enumerate(zip(bars, vals)):
+            base = 100.0 * is_true(s_groups[j][1][s_groups[j][1]["condition"] == "no_remarks"]["pure_source_ok"]).mean()
+            ty = v + 1.0
+            if v < base <= v + 3.2:
+                ty = base + 0.9
+            axes[1].text(b.get_x() + b.get_width() / 2, ty, f"{v:.1f}", ha="center", va="bottom", fontsize=5.3)
+    # Dashed horizontal ticks for no_remarks PURE baseline per group
+    for j, (_, sub) in enumerate(s_groups):
+        base = 100.0 * is_true(sub[sub["condition"] == "no_remarks"]["pure_source_ok"]).mean()
+        axes[1].plot([j - 0.34, j + 0.34], [base, base], color="#222222", linestyle="--", linewidth=1.0, label="No-Rem. PURE" if j == 0 else None)
+
+    axes[1].set_xticks(x2)
+    axes[1].set_xticklabels([s[0] for s in s_groups], fontsize=7.0)
+    axes[1].set_title("(b) Strict-Safety Attrition (v4 vs. None)")
+    axes[1].set_ylim(0, 60)
+    axes[1].grid(axis="y", alpha=0.25, linestyle="--")
+
+    h0, l0 = axes[0].get_legend_handles_labels()
+    axes[0].legend(h0, l0, loc="upper left", frameon=False, fontsize=6.5, ncol=3, bbox_to_anchor=(-0.02, 1.01))
+    h1, l1 = axes[1].get_legend_handles_labels()
+    axes[1].legend(h1, l1, loc="upper right", frameon=False, fontsize=6.1, ncol=2)
+    fig.tight_layout()
+    save_fig(fig, "fig_qwen7b_v5")
+
+
 def main():
     fig_split_native14_hard32()
     fig_ablation()
     fig_speedup()
     fig_extra_suite("results_native43_v4.csv", "fig_native43_v4", "TSVC Native-Hard-43 (-O3 -march=native)")
     fig_extra_suite("results_heldout11_v4.csv", "fig_heldout11_v4", "Held-Out PolyBench/HPC-11 (-O3)")
+    fig_qwen7b()
 
 
 if __name__ == "__main__":
