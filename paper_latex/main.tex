@@ -163,14 +163,14 @@ To evaluate out-of-suite transfer without tuning the pass on test targets, we ad
 \label{tab:funnel}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{p{3.4cm}rp{3.3cm}}
+\begin{tabular}{p{3.3cm}r>{\raggedright\arraybackslash}p{3.5cm}}
 \toprule
 \textbf{Category} & \textbf{Cnt.} & \textbf{Notes} \\
 \midrule
 Extracted 1D kernels & 78 & \texttt{tsvc\_extracted/*.c} \\
 Already vectorized (\texttt{-O3}) & $-21$ & e.g., \texttt{s000, s111, s112, s252} \\
 Core live hard set (\texttt{HARD-46}) & 46 & 14 solved by \texttt{-march=native} \\
-Restored reductions/switch/libcall & $+11$ & \texttt{s311--s316, s3111, s331, s352, s442, s451} \\
+Restored reductions/\allowbreak switch/\allowbreak libcall & $+11$ & \texttt{s311--s316, s3111, s331, s352, s442, s451} \\
 \midrule
 \textbf{Total live unvec.\ (\texttt{-O3})} & \textbf{57} & \texttt{loops\_hard57.json} \\
 \textbf{Total live unvec.\ (\texttt{-march=native})} & \textbf{43} & \texttt{HARD-32 + RESTORED-11} \\
@@ -334,7 +334,7 @@ On \texttt{RESTORED-11} alone, \emph{virtually zero} trials achieve shortcut-fre
   \label{fig:nat43}
 \end{figure}
 
-\subsection{Open-Weight Replication: \texttt{Qwen2.5-Coder-7B-Instruct} (2,040 Trials)}
+\subsection{Open-Weight \texttt{Qwen2.5-Coder-7B} (2,040 Trials)}
 To match Deo et al.'s open-weight model family~\cite{deo2026remarks,qwen2024coder} without commercial APIs, we ran all 57 live TSVC kernels and all 11 untouched PolyBench/HPC kernels through \texttt{Qwen/Qwen2.5-Coder-7B-Instruct} via \texttt{vLLM} ($T\in\{0.2, 0.8\}$, 5 trials each, Clang~18.1.8 \texttt{-O3}, 0 errors; Table~\ref{tab:qwen} and Fig.~\ref{fig:qwen}).
 
 \begin{table*}[t]
@@ -428,8 +428,8 @@ We built Alive2~\cite{lopes2021alive2} (\texttt{alive-tv}) from source against s
 \caption{Formal Alive2 + Z3~4.13.3 Verification Verdicts}
 \label{tab:alive2}
 \footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{p{2.35cm}p{1.2cm}p{4.15cm}}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.35cm}l>{\raggedright\arraybackslash}p{3.75cm}}
 \toprule
 \textbf{Case} & \textbf{Verdict} & \textbf{Witness / Scope} \\
 \midrule
@@ -479,11 +479,11 @@ We re-tested 82 unique \textsc{PURE\_SOURCE} winners from \texttt{HARD-46} acros
 
 Two insights stand out. First, multiplicative masking triggers real \texttt{NaN}/\texttt{Inf} failures on 10/26 \texttt{3.5-lite} v3 winners, 10/28 \texttt{3.1-lite} v3 winners, 4/28 unprompted \texttt{no\_remarks} winners, and 12/15 \textsc{PreciseRemarks} \texttt{HELDOUT-11} winners (\texttt{pb\_hist\_clamp}, \texttt{pb\_relu\_accum})---whereas on \texttt{NAT43} (where masking is absent), \texttt{NaN}/\texttt{Inf} pass rates jump to 92.3--100\%. Second, \emph{vectorized does not always mean faster}: 3--11 winners per group run slower than the original scalar loop (e.g., \texttt{s342} at 0.057$\times$, \texttt{s341} at 0.252$\times$, \texttt{s2711} native at 0.605$\times$, \texttt{s482} at 0.54--0.76$\times$).
 
-\section{Case Studies, Error Analysis, and Open-Weight Path}
+\section{Case Studies, Error Analysis, and Limitations}
 \subsection{Selected Verified Rewrites and Error Cases}
-Listing~2 presents representative \textsc{PURE\_SOURCE} rewrites. Crucially, on \texttt{s443} (structured \texttt{goto L20/L30} branch), all baselines and \textsc{Pass~v2} combined achieved \textbf{0/39} (\texttt{3.5-lite}: 0/9+0/9+0/9; \texttt{3.1-lite}: 0/6+0/6), whereas \textsc{Pass~v3} reached \textbf{15/15 (100.0\%)} across both models. On \texttt{s271}/\texttt{s2711}, \texttt{no\_remarks} was already 9/9 (\texttt{3.5-lite}) and 6/6 (\texttt{3.1-lite}); \textsc{Pass~v2} broke both to 0/9 before \textsc{Pass~v3} restored 9/9. On \texttt{s3251}, adding the $\mathcal{A}_{\text{rw}}$ buffer-hazard warning lifted \texttt{3.5-lite} from 1/9 (v2) to 8/9 (v3).
+Listing~\ref{lst:rewrites} presents representative \textsc{PURE\_SOURCE} rewrites. Crucially, on \texttt{s443} (structured \texttt{goto L20/L30} branch), all baselines and \textsc{Pass~v2} combined achieved \textbf{0/39} (\texttt{3.5-lite}: 0/9+0/9+0/9; \texttt{3.1-lite}: 0/6+0/6), whereas \textsc{Pass~v3} reached \textbf{15/15 (100.0\%)} across both models. On \texttt{s271}/\texttt{s2711}, \texttt{no\_remarks} was already 9/9 (\texttt{3.5-lite}) and 6/6 (\texttt{3.1-lite}); \textsc{Pass~v2} broke both to 0/9 before \textsc{Pass~v3} restored 9/9. On \texttt{s3251}, adding the $\mathcal{A}_{\text{rw}}$ buffer-hazard warning lifted \texttt{3.5-lite} from 1/9 (v2) to 8/9 (v3).
 
-\begin{lstlisting}[style=cstyle,float=t,caption={Selected verified \textsc{PURE\_SOURCE} rewrites (\textsc{PreciseRemarks}~v3).}]
+\begin{lstlisting}[style=cstyle,float=t,label=lst:rewrites,caption={Selected verified \textsc{PURE\_SOURCE} rewrites (\textsc{PreciseRemarks}~v3).}]
 // s271 (no_rem 9/9, v2 0/9 -> v3 9/9) -- mult. masking (finite inputs only)
 for (int i = 0; i < LEN; i++) {
     float m = (b[i] > (float)0.) ? (float)1. : (float)0.;
