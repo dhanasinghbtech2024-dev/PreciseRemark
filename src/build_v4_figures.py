@@ -259,7 +259,7 @@ def fig_qwen7b():
         ("Held-11", held),
     ]
     x2 = np.arange(len(s_groups))
-    w2 = 0.20
+    w2 = 0.22
     metrics = [
         ("PURE", lambda d: is_true(d["pure_source_ok"]), "#1B7837"),
         ("+NaN/Inf", lambda d: is_true(d["pure_source_ok"]) & is_true(d["nan_inf_ok"]), "#3B6EA5"),
@@ -267,13 +267,15 @@ def fig_qwen7b():
     ]
     for i, (lbl, fn, col) in enumerate(metrics):
         vals = [100.0 * fn(sub[sub["condition"] == "compiler_remarks"]).mean() for _, sub in s_groups]
-        bars = axes[1].bar(x2 + (i - 1.0) * w2, vals, width=w2, color=col, label=f"v4 {lbl}", edgecolor="white", linewidth=0.45)
+        bars = axes[1].bar(x2 + (i - 1.0) * (w2 + 0.03), vals, width=w2, color=col, label=f"v4 {lbl}", edgecolor="white", linewidth=0.45)
         for j, (b, v) in enumerate(zip(bars, vals)):
             base = 100.0 * is_true(s_groups[j][1][s_groups[j][1]["condition"] == "no_remarks"]["pure_source_ok"]).mean()
             ty = v + 1.0
             if v < base <= v + 3.2:
                 ty = base + 0.9
-            axes[1].text(b.get_x() + b.get_width() / 2, ty, f"{v:.1f}", ha="center", va="bottom", fontsize=5.3)
+            if j == 2 and i == 1:
+                ty += 2.3  # avoid 22.2 / 22.2 collision on Hard-32
+            axes[1].text(b.get_x() + b.get_width() / 2, ty, f"{v:.1f}", ha="center", va="bottom", fontsize=4.8)
     # Dashed horizontal ticks for no_remarks PURE baseline per group
     for j, (_, sub) in enumerate(s_groups):
         base = 100.0 * is_true(sub[sub["condition"] == "no_remarks"]["pure_source_ok"]).mean()
@@ -326,9 +328,12 @@ def fig_v5_strict():
         for i, (ck, lbl, col) in enumerate(conds):
             p, ni, st = rates(df, ck)
             vals = [p, ni, st]
-            bars = ax.bar(x + (i - 1) * w, vals, width=w, color=col, label=lbl, edgecolor="white", linewidth=0.45)
-            for b, v in zip(bars, vals):
-                ax.text(b.get_x() + b.get_width() / 2, v + 1.0, f"{v:.1f}", ha="center", va="bottom", fontsize=5.6, fontweight="bold" if ck == "compiler_remarks" else "normal")
+            bars = ax.bar(x + (i - 1) * (w + 0.02), vals, width=w, color=col, label=lbl, edgecolor="white", linewidth=0.45)
+            for j, (b, v) in enumerate(zip(bars, vals)):
+                ty = v + 1.0
+                if ax is axes[0] and j == 2 and i == 1:
+                    ty += 2.3  # avoid 21.9 / 21.4 collision on HELDOUT-V5 STRICT
+                ax.text(b.get_x() + b.get_width() / 2, ty, f"{v:.1f}", ha="center", va="bottom", fontsize=5.1, fontweight="bold" if ck == "compiler_remarks" else "normal")
         ax.set_xticks(x)
         ax.set_xticklabels(["PURE", "+NaN/Inf", "STRICT"], fontsize=7.0)
         ax.set_title(title, fontsize=7.8)
@@ -392,8 +397,11 @@ def fig_qwen_v5():
     for i, (ck, lbl, col) in enumerate(conds):
         vals = list(rates(hv, ck))
         bars = ax.bar(x + (i - 1) * (w + 0.02), vals, width=w, color=col, label=lbl, edgecolor="white", linewidth=0.45)
-        for b, v in zip(bars, vals):
-            ax.text(b.get_x() + b.get_width() / 2, v + 0.8, f"{v:.1f}", ha="center", va="bottom", fontsize=4.8, fontweight="bold" if ck == "compiler_remarks" else "normal")
+        for j, (b, v) in enumerate(zip(bars, vals)):
+            ty = v + 0.8
+            if j == 0 and i == 1:
+                ty += 2.0  # avoid 10.0 / 10.0 collision on PURE
+            ax.text(b.get_x() + b.get_width() / 2, ty, f"{v:.1f}", ha="center", va="bottom", fontsize=4.8, fontweight="bold" if ck == "compiler_remarks" else "normal")
     ax.set_xticks(x)
     ax.set_xticklabels(["PURE", "+NaN/Inf", "STRICT"], fontsize=6.9)
     ax.set_ylabel("Success Rate (%)")

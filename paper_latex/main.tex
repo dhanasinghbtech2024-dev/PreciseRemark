@@ -79,7 +79,7 @@ We contribute a rigorous, transparently reported empirical study of automated LL
   \item \textbf{Manual 68-Kernel Remark-Accuracy Audit:} Beyond 100\% emission coverage, manual auditing across 46 core TSVC, 11 restored TSVC (9 reductions + \texttt{s442} + \texttt{s451}), and 11 held-out PolyBench/HPC kernels classifies \textbf{49/68 (72.1\%) accurate}, \textbf{14/68 (20.6\%) partial}, and \textbf{5/68 (7.4\%) misclassified}.
   \item \textbf{Strict-Primary, Multi-Model Evaluation (10,011 Trials With No API/Runtime Errors):} Across two commercial Gemini models (5,211 trials, incl.\ 1,314 interleaved v5 trials) and open-weight \texttt{Qwen2.5-Coder-7B-Instruct}~\cite{qwen2024coder} (4,800 trials across v4 and frozen v5 with \texttt{CLOCK\_MONOTONIC} timings), we elevate \textsc{STRICT} correctness (\textsc{PURE\_SOURCE} plus multi-size, \texttt{NaN}/\texttt{Inf}, and overlap tests) to our primary metric with exact nonzero Wilcoxon tests, Holm--Bonferroni correction, and 10k cluster-bootstrap 95\% CIs. Gains replicate on the 35-loop untouched held-out suite across both model families, while v4 strict failures on PolyBench (0/66) and v5's synthesis-vs.-soundness trade-off on \texttt{Qwen} \texttt{HARD-57} expose clear engineering limits.
   \item \textbf{Prescription-vs.-Diagnosis Ablation (324 Trials):} Separating diagnosis-only, suggestion-only, full remarks, and a fixed generic masking tip shows that concise, pass-routed prescriptions (\textbf{81.5\%}) outperform verbose full remarks (71.3\%, $p_{\text{wil}}=0.034$) and dominate on pure memory-dependence loops (\textbf{79.2\%} vs.\ 50.0\% generic tip).
-  \item \textbf{Held-Out PolyBench/HPC, Runtime Speedup, and Alive2 Proofs:} Across 198 untouched PolyBench/HPC trials, 82 benchmarked \textsc{PURE\_SOURCE} winners, and bounded Alive2 checks, we report real speedups (medians 1.98--4.58$\times$, peak 31.4$\times$) alongside real regressions ($<1\times$), \texttt{NaN}/\texttt{Inf} failures, aliasing hazards, and exact Z3 counterexamples.
+  \item \textbf{Held-Out PolyBench/HPC, Runtime Speedup, and Alive2 Proofs:} Across 198 PolyBench/HPC and 1,680 \textsc{HELDOUT-V5} trials (Gemini + Qwen), 82 benchmarked core winners plus v5 timings, and bounded Alive2 checks, we report real speedups (medians 1.98--4.58$\times$, peak 31.4$\times$) alongside real regressions ($<1\times$), \texttt{NaN}/\texttt{Inf} failures, aliasing hazards, and exact Z3 counterexamples.
 \end{enumerate}
 
 \section{Background and Related Work}
@@ -108,7 +108,7 @@ LLM-VeriOpt~\cite{fang2026veriopt} / CoV~\cite{kwon2026cov} & Verifier / fixed &
 Deo et al.~\cite{deo2026remarks} & Hand-written & TSVC dependences & Not separated & No & No & Diff.\ test \\
 CANARY~\cite{deo2026canary} & Patched \texttt{UnsafeDep} & TSVC (Clang~21) & Pragma allowed & No & No & Diff.\ test \\
 \midrule
-\textbf{\textsc{PreciseRemarks} (Ours)} & \textbf{5-stage LLVM~18 plugin} & \textbf{TSVC + PolyBench} & \textbf{PURE\_SOURCE} & \textbf{Yes} & \textbf{Yes (11)} & \textbf{Strict diff + Alive2} \\
+\textbf{\textsc{PreciseRemarks} (Ours)} & \textbf{5-stage LLVM~18 plugin} & \textbf{TSVC + PolyBench} & \textbf{PURE\_SOURCE} & \textbf{Yes} & \textbf{Yes (11+35)} & \textbf{Strict diff + Alive2} \\
 \bottomrule
 \end{tabular}
 \vspace{-4pt}
@@ -402,7 +402,7 @@ To match Deo et al.'s open-weight model family~\cite{deo2026remarks,qwen2024code
 
 Four findings reshape how our Gemini results should be interpreted:
 \begin{enumerate}
-  \item \textbf{Model-capacity effect (larger on the smaller 7B model):} Unlike Gemini Flash-lite (whose v3 \texttt{HARD-32} gains over \texttt{no\_remarks} were $+1.6$ to $+2.8$\,pp), \texttt{Qwen2.5-Coder-7B} (running v4) gains \textbf{$+19.6$\,pp} \textsc{PURE\_SOURCE} across all 57 TSVC loops (Holm $p=0.0015$ exact, \texttt{W/L/T=19/4/34}), \textbf{$+24.3$\,pp} on \texttt{HARD-46}, and \textbf{$+14.4$\,pp} (2.8$\times$, 7.8\% to 22.2\%) on \texttt{HARD-32} ($p_{\text{wil}}=0.0326$, Holm $p=0.0977$, \texttt{W/L/T=10/3/19}), lifting \texttt{s212}, \texttt{s243}, and \texttt{s453} from 0/10 to \textbf{10/10}, \texttt{s241} from 1/10 to \textbf{10/10}, \texttt{s1244} and \texttt{s221} from 0/10 to \textbf{5/10}, and \texttt{s222} from 0/10 to \textbf{3/10}. Note that Qwen ran v4 while core Gemini ran v3, so model and pass version co-vary in this comparison.
+  \item \textbf{Model-capacity effect (larger on the smaller 7B model):} Unlike Gemini Flash-lite (whose v3 \texttt{HARD-32} gains over \texttt{no\_remarks} were $+1.6$ to $+2.8$\,pp), \texttt{Qwen2.5-Coder-7B} (running v4) gains \textbf{$+19.6$\,pp} \textsc{PURE\_SOURCE} across all 57 TSVC loops ($p_{\text{wil}}=0.0006$, Holm $p=0.0047$ in Table~\ref{tab:stats}; exact nonzero Wilcoxon $p=0.0003$, Holm $p=0.0015$, \texttt{W/L/T=19/4/34}), \textbf{$+24.3$\,pp} on \texttt{HARD-46}, and \textbf{$+14.4$\,pp} (2.8$\times$, 7.8\% to 22.2\%) on \texttt{HARD-32} ($p_{\text{wil}}=0.0326$, Holm $p=0.0977$, \texttt{W/L/T=10/3/19}), lifting \texttt{s212}, \texttt{s243}, and \texttt{s453} from 0/10 to \textbf{10/10}, \texttt{s241} from 1/10 to \textbf{10/10}, \texttt{s1244} and \texttt{s221} from 0/10 to \textbf{5/10}, and \texttt{s222} from 0/10 to \textbf{3/10}. Note that Qwen ran v4 while core Gemini ran v3, so model and pass version co-vary in this comparison.
   \item \textbf{Zero pragma reliance and lower conditional error rate:} \textsc{PreciseRemarks}~v4 emits 0.0\% pragmas and 0.0\% \texttt{restrict} across all 680 trials (vs.\ 20.9\% pragmas by Clang default remarks on \texttt{RESTORED-11}, where \textsc{PURE\_SOURCE} is 0/110 in all conditions). While Qwen generates more vectorized attempts under v4 (229 vs.\ 82 on \texttt{HARD-57}), its conditional semantic-error rate among vectorized outputs drops nearly in half: \textbf{39.3\%} (90/229) vs.\ 67.1\% (55/82) none and 65.2\% (75/115) vague.
   \item \textbf{Substantial held-out \textsc{PURE\_SOURCE} transfer, zero \textsc{STRICT}:} On untouched PolyBench/HPC-11, Qwen jumps from 1.8\% (none) and 0.9\% (vague) to \textbf{28.2\%} (31/110; exact nonzero Wilcoxon $p=0.0625$ vs.\ none, Holm $p=0.25$; \texttt{pb\_hist\_clamp} 10/10, \texttt{pb\_stencil\_inplace} 7/10, \texttt{pb\_relu\_accum} 6/10, \texttt{pb\_bicg} 5/10, \texttt{pb\_mvt} 3/10).
   \item \textbf{Strict soundness still bites:} Requiring \texttt{NaN/Inf} compliance preserves \textsc{PreciseRemarks}'s lead on \texttt{HARD-57} (14.4\% vs.\ 4.7\%, exact $p=0.0214$, Holm $p=0.107$) and leaves \texttt{HARD-32} untouched (71/71 pass, 22.2\% vs.\ 7.8\%), but drops \texttt{NATIVE-14} from 48.6\% to 7.9\% due to multiplicative masking. Adding overlapping-buffer checks further leaves \texttt{HARD-57} at \textbf{10.5\% (60/570)} vs.\ 4.7\% (27/570, $p=0.148$) and drops \texttt{HELDOUT-11} to \textbf{0/110} in all conditions: \texttt{pb\_bicg} (5), \texttt{pb\_mvt} (3), and \texttt{pb\_stencil\_inplace} (7) pass \texttt{NaN/Inf} yet fail aliasing, while \texttt{pb\_hist\_clamp} (10) and \texttt{pb\_relu\_accum} (6) pass aliasing yet fail \texttt{NaN/Inf}. Results are stable across temperatures (\texttt{HARD-57} v4: 24.9\% at $T=0.2$, 23.9\% at $T=0.8$).
@@ -496,23 +496,27 @@ We built Alive2~\cite{lopes2021alive2} (\texttt{alive-tv}) from source against s
 \centering
 \caption{Formal Alive2 + Z3~4.13.3 Verification Verdicts}
 \label{tab:alive2}
-\footnotesize
-\setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{>{\raggedright\arraybackslash}p{2.35cm}l>{\raggedright\arraybackslash}p{3.75cm}}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.55cm}l>{\raggedright\arraybackslash}p{3.65cm}}
 \toprule
 \textbf{Case} & \textbf{Verdict} & \textbf{Witness / Scope} \\
 \midrule
 Mult.\ masking (\texttt{binary32}, Inf) & \textbf{INCORRECT} & $a=1.0, b=+0.0, x=+\infty$: src $1.0$ vs.\ tgt \texttt{QNaN} (\texttt{\#x7fc00000}) \\
+\addlinespace[4pt]
 Mult.\ masking (\texttt{binary16}, unrestr.) & \textbf{INCORRECT} & $a=\texttt{SNaN}$ (\texttt{\#x7d00}): src \texttt{SNaN} vs.\ tgt \texttt{QNaN} (\texttt{\#x7e00}) \\
+\addlinespace[4pt]
 Mult.\ masking (\texttt{binary16}, finite) & \textbf{INCORRECT} & $a=-0.0, b=+0.0, x=+0.0$: src $-0.0$ vs.\ tgt $+0.0$ \\
+\addlinespace[4pt]
 \texttt{s241} temp.\ priv.\ (\texttt{LEN=2}) & \textbf{CORRECT} & 2/2 transformations verified, 0 errors \\
+\addlinespace[4pt]
 \texttt{s291} peel (\texttt{LEN=2}, alias) & \textbf{CORRECT} & Syntactically equal IR, 0 errors \\
 \bottomrule
 \end{tabular}
 \vspace{-4pt}
 \end{table}
 
-These machine-checked counterexamples establish that multiplicative masking is strictly semantics-preserving only when operands exclude \texttt{NaN}, \texttt{Inf}, and sign-sensitive \texttt{-0.0}; our \textsc{Pass~v4} now emits this caveat directly in its masking advice.
+These machine-checked counterexamples establish that multiplicative masking is strictly semantics-preserving only when operands exclude \texttt{NaN}, \texttt{Inf}, and sign-sensitive \texttt{-0.0}; our \textsc{Pass~v4} emitted this caveat directly in its masking advice, and frozen \textsc{Pass~v5} replaced multiplicative masking with IEEE-754 bit-blend \texttt{-0.0f} masking.
 
 \subsection{Hardened Differential Testing and Runtime Speedups}
 We re-tested 82 unique \textsc{PURE\_SOURCE} winners from \texttt{HARD-46} across multi-size/seed inputs (\texttt{LEN}$\in\{127, 513, 1000, 1024\}$), IEEE-754 \texttt{NaN}/\texttt{Inf} vectors, overlapping buffers, and \texttt{CLOCK\_MONOTONIC} microbenchmarks (\texttt{LEN=4096}, median of 5 runs $\times$ 200 reps; Table~\ref{tab:strict} and Fig.~\ref{fig:speedup}).
@@ -575,12 +579,19 @@ On \texttt{gemini-3.1-flash-lite}, 17 of 828 trials compiled and reported vector
 On the 13 shared recurrence loops ($n=117$/cond., \texttt{3.5-lite}), \texttt{no\_remarks} yields 23.9\% \textsc{PURE\_SOURCE} (64.1\% \textsc{SEM\_ERR}), \texttt{vague\_remarks} 14.5\% (51.3\%), lexical regex Layer~1 29.1\% (61.5\%), Layer~2 \textsc{Pass~v2} 28.2\% (\textbf{40.2\%} \textsc{SEM\_ERR}, $p=0.0016$ vs.\ Layer~1), and \textsc{Pass~v3} \textbf{29.9\%} (44.4\%).
 
 \subsection{Limitations and Threats to Validity}
-Key limitations include: (i)~\texttt{Qwen2.5-Coder-7B-Instruct} has now been evaluated on both \textsc{Pass~v4} and frozen \textsc{Pass~v5} with \texttt{CLOCK\_MONOTONIC} timings under \texttt{-O3}, but not under \texttt{-march=native} or across larger open-weight model families (e.g., 14B--32B); (ii)~Alive2 proofs remain bounded (\texttt{LEN=2} or scalarized \texttt{binary16}/\texttt{binary32}) and timed out on \texttt{binary32} bit-blend; (iii)~single compiler (Clang/LLVM~18.1.8, without \texttt{icx} or Clang~21); (iv)~the 68-kernel audit used one rater (no inter-rater $\kappa$); (v)~core \texttt{HARD-46} Gemini runs and the ablation compare against earlier non-interleaved control runs, and Qwen v5 runs executed sequentially by condition within each \texttt{(loop, temperature)} group on fixed local \texttt{vLLM} weights rather than trial-interleaved; (vi)~multi-branch \texttt{if/else} loops (\texttt{s441, s443}) and \texttt{s124}/\texttt{s273} regressed under verbose bit-blend advice, while Qwen occasionally ignored bit-blend hints (\texttt{hv\_payoff\_accum}, \texttt{hv\_sign\_branch}); and (vii)~16/100 \textsc{STRICT} Qwen \texttt{HELDOUT-V5} and 24/97 Gemini \texttt{HELDOUT-V5} winners lacked valid timing ratios and are excluded from speedup medians.
+Key limitations include: (i)~\texttt{Qwen2.5-Coder-7B-\allowbreak{}Instruct} has now been evaluated on both \textsc{Pass~v4} and frozen \textsc{Pass~v5} with \texttt{CLOCK\_MONOTONIC} timings under \texttt{-O3}, but not under \texttt{-march=native} or across larger open-weight model families (e.g., 14B--32B); (ii)~Alive2 proofs remain bounded (\texttt{LEN=2} or scalarized \texttt{binary16}/\texttt{binary32}) and timed out on \texttt{binary32} bit-blend; (iii)~single compiler (Clang/LLVM~18.1.8, without \texttt{icx} or Clang~21); (iv)~the 68-kernel audit used one rater (no inter-rater $\kappa$); (v)~core \texttt{HARD-46} Gemini runs and the ablation compare against earlier non-interleaved control runs, and Qwen v5 runs executed sequentially by condition within each \texttt{(loop, temperature)} group on fixed local \texttt{vLLM} weights rather than trial-interleaved; (vi)~multi-branch \texttt{if/else} loops (\texttt{s441, s443}) and \texttt{s124}/\texttt{s273} regressed under verbose bit-blend advice, while Qwen occasionally ignored bit-blend hints (\texttt{hv\_payoff\_accum}, \texttt{hv\_sign\_branch}); and (vii)~16/100 \textsc{STRICT} Qwen \texttt{HELDOUT-V5} and 24/97 Gemini \texttt{HELDOUT-V5} winners lacked valid timing ratios and are excluded from speedup medians.
 
+\section{Conclusion}
+We presented \textsc{PreciseRemarks}, a read-only five-stage LLVM~18 pass plugin evaluated across 10,011 trials with no API or runtime errors on three models (5,211 Gemini Flash-lite; 4,800 open-weight \texttt{Qwen2.5-Coder-7B-Instruct}), two held-out suites (11 PolyBench/HPC and 35 git-tagged \textsc{HELDOUT-V5} loops), a 68-kernel manual audit, \texttt{CLOCK\_MONOTONIC} runtime microbenchmarks, and bounded Alive2 proofs. Making \textsc{STRICT} correctness primary exposed why multiplicative masking (\texttt{0.0f * expr}) broke held-out PolyBench (0/66 \textsc{STRICT} in v4) and how replacing it with IEEE-754 bit-blend \texttt{-0.0f} masking in frozen \textsc{Pass~v5} generalized across both model families on the untouched 35-loop held-out suite: \textbf{46.2\% \textsc{STRICT} on Gemini} (vs.\ 21.9\% unprompted, Holm $p=0.0121$; vs.\ 21.4\% Clang, Holm $p=0.0068$; 109/109 \texttt{NaN}/\texttt{Inf} compliance) and \textbf{28.6\% \textsc{STRICT} on Qwen-7B} (vs.\ 9.4\% unprompted, Holm $p=0.0052$; vs.\ 8.9\% Clang, Holm $p=0.0035$). On Qwen \texttt{HARD-57}, v5 raised \texttt{NaN}/\texttt{Inf} compliance from 59.0\% to 97.8\% (3.04$\times$ median speedup, 0 slowdowns) and nearly tripled \texttt{NATIVE-14} \textsc{STRICT} (5.7\%$\rightarrow$16.4\%), at the cost of significantly lower raw \textsc{PURE\_SOURCE} (24.4\%$\rightarrow$15.8\%, Holm $p=0.0209$) on multi-branch loops. Equally important are the null and negative results: overall Gemini \textsc{HARD-57} v5 vs.\ unprompted ($p_{\text{ex}}=0.217$, Holm $0.625$), \texttt{-march=native} v4 (11.6\% vs.\ 16.3\% \textsc{STRICT}), \texttt{RESTORED-11} (0--2.3\%), \texttt{s441}/\texttt{s443} bit-blend regressions, and below-1$\times$ speedups (\texttt{hv\_early\_break} 0.85$\times$, \texttt{hv\_iir1\_with\_indep} 0.90$\times$). All code, tags (\texttt{v5.0-pass-frozen}), CSVs, Alive2 transcripts, and the Kaggle \texttt{vLLM} v5 notebook are at \href{https://github.com/dhanasinghbtech2024-dev/PreciseRemark}{github.com/dhanasinghbtech2024-dev/PreciseRemark}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\clearpage
 \section{Complete 46-Loop Empirical Appendix}
 Table~\ref{tab:appendix} reports exact \textsc{PURE\_SOURCE} counts for all 46 core TSVC loops under default \texttt{-O3}.
 
-\begin{table*}[t]
+\begin{table*}[!t]
 \centering
 \caption{Complete Per-Loop \textsc{PURE\_SOURCE} Counts on \texttt{HARD-46} (\texttt{-O3}; \texttt{Nat}: vectorizes under \texttt{-O3 -march=native})}
 \label{tab:appendix}
@@ -641,11 +652,5 @@ Table~\ref{tab:appendix} reports exact \textsc{PURE\_SOURCE} counts for all 46 c
 \end{tabular}
 \vspace{-4pt}
 \end{table*}
-
-\section{Conclusion}
-We presented \textsc{PreciseRemarks}, a read-only five-stage LLVM~18 pass plugin evaluated across 10,011 trials with no API or runtime errors on three models (5,211 Gemini Flash-lite; 4,800 open-weight \texttt{Qwen2.5-Coder-7B-Instruct}), two held-out suites (11 PolyBench/HPC and 35 git-tagged \textsc{HELDOUT-V5} loops), a 68-kernel manual audit, \texttt{CLOCK\_MONOTONIC} runtime microbenchmarks, and bounded Alive2 proofs. Making \textsc{STRICT} correctness primary exposed why multiplicative masking (\texttt{0.0f * expr}) broke held-out PolyBench (0/66 \textsc{STRICT} in v4) and how replacing it with IEEE-754 bit-blend \texttt{-0.0f} masking in frozen \textsc{Pass~v5} generalized across both model families on the untouched 35-loop held-out suite: \textbf{46.2\% \textsc{STRICT} on Gemini} (vs.\ 21.9\% unprompted, Holm $p=0.0121$; vs.\ 21.4\% Clang, Holm $p=0.0068$; 109/109 \texttt{NaN}/\texttt{Inf} compliance) and \textbf{28.6\% \textsc{STRICT} on Qwen-7B} (vs.\ 9.4\% unprompted, Holm $p=0.0052$; vs.\ 8.9\% Clang, Holm $p=0.0035$). On Qwen \texttt{HARD-57}, v5 raised \texttt{NaN}/\texttt{Inf} compliance from 59.0\% to 97.8\% (3.04$\times$ median speedup, 0 slowdowns) and nearly tripled \texttt{NATIVE-14} \textsc{STRICT} (5.7\%$\rightarrow$16.4\%), at the cost of significantly lower raw \textsc{PURE\_SOURCE} (24.4\%$\rightarrow$15.8\%, Holm $p=0.0209$) on multi-branch loops. Equally important are the null and negative results: overall Gemini \textsc{HARD-57} v5 vs.\ unprompted ($p_{\text{ex}}=0.217$, Holm $0.625$), \texttt{-march=native} v4 (11.6\% vs.\ 16.3\% \textsc{STRICT}), \texttt{RESTORED-11} (0--2.3\%), \texttt{s441}/\texttt{s443} bit-blend regressions, and below-1$\times$ speedups (\texttt{hv\_early\_break} 0.85$\times$, \texttt{hv\_iir1\_with\_indep} 0.90$\times$). All code, tags (\texttt{v5.0-pass-frozen}), CSVs, Alive2 transcripts, and the Kaggle \texttt{vLLM} v5 notebook are at \href{https://github.com/dhanasinghbtech2024-dev/PreciseRemark}{github.com/dhanasinghbtech2024-dev/PreciseRemark}.
-
-\bibliographystyle{IEEEtran}
-\bibliography{references}
 
 \end{document}
