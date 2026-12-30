@@ -1,0 +1,526 @@
+[
+  {
+    "name": "hv_leaky_relu_acc",
+    "file": "data/heldout_v5/hv_leaky_relu_acc.c",
+    "func": "hv_leaky_relu_acc",
+    "arrays": [
+      "y",
+      "w",
+      "x"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "branch_add",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_threshold_energy",
+    "file": "data/heldout_v5/hv_threshold_energy.c",
+    "func": "hv_threshold_energy",
+    "arrays": [
+      "e",
+      "s",
+      "r"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "branch_add",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_deadzone_update",
+    "file": "data/heldout_v5/hv_deadzone_update.c",
+    "func": "hv_deadzone_update",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "branch_add",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_payoff_accum",
+    "file": "data/heldout_v5/hv_payoff_accum.c",
+    "func": "hv_payoff_accum",
+    "arrays": [
+      "p",
+      "s",
+      "k",
+      "w"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "branch_add",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_hinge_grad",
+    "file": "data/heldout_v5/hv_hinge_grad.c",
+    "func": "hv_hinge_grad",
+    "arrays": [
+      "g",
+      "m",
+      "x"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "branch_add",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_band_clamp",
+    "file": "data/heldout_v5/hv_band_clamp.c",
+    "func": "hv_band_clamp",
+    "arrays": [
+      "out",
+      "in",
+      "lo",
+      "hi"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "branch_assign",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_sign_branch",
+    "file": "data/heldout_v5/hv_sign_branch.c",
+    "func": "hv_sign_branch",
+    "arrays": [
+      "y",
+      "x",
+      "a",
+      "b"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "branch_assign",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_dual_cond_store",
+    "file": "data/heldout_v5/hv_dual_cond_store.c",
+    "func": "hv_dual_cond_store",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "branch_add",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_abs_blend_add",
+    "file": "data/heldout_v5/hv_abs_blend_add.c",
+    "func": "hv_abs_blend_add",
+    "arrays": [
+      "out",
+      "x",
+      "gain"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "branch_add",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_dropout_scale",
+    "file": "data/heldout_v5/hv_dropout_scale.c",
+    "func": "hv_dropout_scale",
+    "arrays": [
+      "y",
+      "x",
+      "mask",
+      "scale"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "branch_assign",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_cond_norm_add",
+    "file": "data/heldout_v5/hv_cond_norm_add.c",
+    "func": "hv_cond_norm_add",
+    "arrays": [
+      "dst",
+      "src",
+      "den"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "branch_add",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_split_half_bias",
+    "file": "data/heldout_v5/hv_split_half_bias.c",
+    "func": "hv_split_half_bias",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "branch_index",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_diff_inplace",
+    "file": "data/heldout_v5/hv_diff_inplace.c",
+    "func": "hv_diff_inplace",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "war",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_dist_rw_hazard",
+    "file": "data/heldout_v5/hv_dist_rw_hazard.c",
+    "func": "hv_dist_rw_hazard",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "dist_raw",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_pipe_stage",
+    "file": "data/heldout_v5/hv_pipe_stage.c",
+    "func": "hv_pipe_stage",
+    "arrays": [
+      "x",
+      "y",
+      "z",
+      "k"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "dist_raw",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_iir1_with_indep",
+    "file": "data/heldout_v5/hv_iir1_with_indep.c",
+    "func": "hv_iir1_with_indep",
+    "arrays": [
+      "y",
+      "x",
+      "z",
+      "c"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "raw_recur",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_ema_dual",
+    "file": "data/heldout_v5/hv_ema_dual.c",
+    "func": "hv_ema_dual",
+    "arrays": [
+      "e",
+      "s",
+      "out"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "raw_recur",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_iir2_filter",
+    "file": "data/heldout_v5/hv_iir2_filter.c",
+    "func": "hv_iir2_filter",
+    "arrays": [
+      "y",
+      "x"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "raw_recur",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_cross_dep_step",
+    "file": "data/heldout_v5/hv_cross_dep_step.c",
+    "func": "hv_cross_dep_step",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "raw_cross",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_jacobi_inplace",
+    "file": "data/heldout_v5/hv_jacobi_inplace.c",
+    "func": "hv_jacobi_inplace",
+    "arrays": [
+      "u",
+      "rhs"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "raw_recur",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_wave_carry",
+    "file": "data/heldout_v5/hv_wave_carry.c",
+    "func": "hv_wave_carry",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "raw_cross",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_wrap_prev_avg",
+    "file": "data/heldout_v5/hv_wrap_prev_avg.c",
+    "func": "hv_wrap_prev_avg",
+    "arrays": [
+      "out",
+      "x",
+      "w"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "carried",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_wrap_two_prev",
+    "file": "data/heldout_v5/hv_wrap_two_prev.c",
+    "func": "hv_wrap_two_prev",
+    "arrays": [
+      "out",
+      "x"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "carried",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_compact_pos",
+    "file": "data/heldout_v5/hv_compact_pos.c",
+    "func": "hv_compact_pos",
+    "arrays": [
+      "out",
+      "in"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "carried_idx",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_running_scalar",
+    "file": "data/heldout_v5/hv_running_scalar.c",
+    "func": "hv_running_scalar",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "carried",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_l2_norm_sq",
+    "file": "data/heldout_v5/hv_l2_norm_sq.c",
+    "func": "hv_l2_norm_sq",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "category": "fp_red",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_weighted_sum",
+    "file": "data/heldout_v5/hv_weighted_sum.c",
+    "func": "hv_weighted_sum",
+    "arrays": [
+      "a",
+      "w"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "category": "fp_red",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_dot_unroll4",
+    "file": "data/heldout_v5/hv_dot_unroll4.c",
+    "func": "hv_dot_unroll4",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "category": "fp_red",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_max_abs",
+    "file": "data/heldout_v5/hv_max_abs.c",
+    "func": "hv_max_abs",
+    "arrays": [
+      "a"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "category": "minmax",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_argmin_val",
+    "file": "data/heldout_v5/hv_argmin_val.c",
+    "func": "hv_argmin_val",
+    "arrays": [
+      "a"
+    ],
+    "int_arrays": [],
+    "return_type": "float",
+    "length": 1000,
+    "category": "argminmax",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_last_above",
+    "file": "data/heldout_v5/hv_last_above.c",
+    "func": "hv_last_above",
+    "arrays": [
+      "a"
+    ],
+    "int_arrays": [],
+    "return_type": "int",
+    "length": 1000,
+    "category": "last_idx",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_const_step_Ramp",
+    "file": "data/heldout_v5/hv_const_step_Ramp.c",
+    "func": "hv_const_step_Ramp",
+    "arrays": [
+      "a",
+      "b"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "fp_const",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_early_break",
+    "file": "data/heldout_v5/hv_early_break.c",
+    "func": "hv_early_break",
+    "arrays": [
+      "a",
+      "b",
+      "c"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "early_exit",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_exp_decay",
+    "file": "data/heldout_v5/hv_exp_decay.c",
+    "func": "hv_exp_decay",
+    "arrays": [
+      "out",
+      "x",
+      "rate"
+    ],
+    "int_arrays": [],
+    "return_type": "void",
+    "length": 1000,
+    "category": "libcall",
+    "baseline_vectorizes": false
+  },
+  {
+    "name": "hv_switch_scale",
+    "file": "data/heldout_v5/hv_switch_scale.c",
+    "func": "hv_switch_scale",
+    "arrays": [
+      "a",
+      "b",
+      "c",
+      "mode"
+    ],
+    "int_arrays": [
+      "mode"
+    ],
+    "return_type": "void",
+    "length": 1000,
+    "category": "switch",
+    "baseline_vectorizes": false
+  }
+]

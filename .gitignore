@@ -10,6 +10,9 @@ results/generated_pilot_v2/
 results/generated_ablation/
 results/generated_heldout/
 results/generated_native43/
+results/generated_v5_heldout/
+results/generated_v5_hard57/
+results/generated_qwen25_7b_v5/
 results/remarks*.txt
 results/*.csv
 !results/results_hard46_v2.csv
@@ -19,6 +22,9 @@ results/*.csv
 !results/results_heldout11_v4.csv
 !results/results_native43_v4.csv
 !results/results_qwen25_coder_7b.csv
+!results/results_heldout_v5_35lite.csv
+!results/results_hard57_v5_35lite.csv
+!results/results_qwen25_coder_7b_v5.csv
 !results/strict_and_speedup_v3.csv
 !results/remark_accuracy_manual_audit.csv
 results/*.bin

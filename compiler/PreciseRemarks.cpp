@@ -351,12 +351,61 @@ static bool feedsPHI(Value *V, PHINode *Target, Loop *L,
   return false;
 }
 
-static bool isSimpleReductionPHI(PHINode &PN, Loop *L) {
+// Check whether a SelectInst implements a min/max or last-match-index reduction step
+// (handles both single-step and unrolled chains).
+static bool isMinMaxSelect(const SelectInst *SI, const PHINode *PN) {
+  const auto *Cmp = dyn_cast<CmpInst>(SI->getCondition());
+  if (!Cmp)
+    return false;
+  const Value *T = SI->getTrueValue();
+  const Value *F = SI->getFalseValue();
+  // FP/int min/max: select (cmp a, b), a, b (or swapped operands).
+  const Value *L = Cmp->getOperand(0);
+  const Value *R = Cmp->getOperand(1);
+  if ((T == L && F == R) || (T == R && F == L)) {
+    if (Cmp->isRelational())
+      return true;
+  }
+  (void)PN;
+  return false;
+}
+
+static bool isArgMinMaxOrLastIndexSelect(const SelectInst *SI, const PHINode *PN,
+                                         Loop *L) {
+  // Select picking between an IV-derived value and the carried scalar PN.
+  const Value *T = SI->getTrueValue();
+  const Value *F = SI->getFalseValue();
+  if (T != PN && F != PN)
+    return false;
+  const Value *Cand = (T == PN) ? F : T;
+  // Unwrap trunc/zext/sext on candidate index (e.g. trunc i64 %iv to i32).
+  while (auto *Cast = dyn_cast<CastInst>(Cand))
+    Cand = Cast->getOperand(0);
+  auto *CandPN = dyn_cast<PHINode>(Cand);
+  if (!CandPN || CandPN->getParent() != L->getHeader())
+    return false;
+  // Ensure the condition compares something in the loop (not just a loop-invariant check).
+  return isa<CmpInst>(SI->getCondition());
+}
+
+enum class ReductionKind {
+  None,
+  Arithmetic,
+  FPReduction,
+  MinMax,
+  ArgMinMax,
+  LastMatchIndex
+};
+
+static ReductionKind classifyReductionPHI(PHINode &PN, Loop *L) {
   if (PN.getNumIncomingValues() != 2)
-    return false;
-  Value *BackVal = PN.getIncomingValueForBlock(L->getLoopLatch());
+    return ReductionKind::None;
+  BasicBlock *Latch = L->getLoopLatch();
+  if (!Latch)
+    return ReductionKind::None;
+  Value *BackVal = PN.getIncomingValueForBlock(Latch);
   if (!BackVal)
-    return false;
+    return ReductionKind::None;
   if (auto *BO = dyn_cast<BinaryOperator>(BackVal)) {
     auto Op = BO->getOpcode();
     bool IsRedOp = (Op == Instruction::Add || Op == Instruction::Mul ||
@@ -364,28 +413,115 @@ static bool isSimpleReductionPHI(PHINode &PN, Loop *L) {
                     Op == Instruction::Or || Op == Instruction::And ||
                     Op == Instruction::Xor);
     if (IsRedOp && (BO->getOperand(0) == &PN || BO->getOperand(1) == &PN))
-      return true;
+      return PN.getType()->isFloatingPointTy() ? ReductionKind::FPReduction
+                                               : ReductionKind::Arithmetic;
   }
   if (auto *II = dyn_cast<IntrinsicInst>(BackVal)) {
     Intrinsic::ID ID = II->getIntrinsicID();
     if ((ID == Intrinsic::fmuladd || ID == Intrinsic::fma) &&
         II->getArgOperand(2) == &PN)
-      return true;
+      return ReductionKind::FPReduction;
     if ((ID == Intrinsic::minnum || ID == Intrinsic::maxnum ||
          ID == Intrinsic::minimum || ID == Intrinsic::maximum) &&
         (II->getArgOperand(0) == &PN || II->getArgOperand(1) == &PN))
-      return true;
+      return ReductionKind::MinMax;
   }
-  // Unrolled associative chain (e.g., s352 dot product unrolled by 5).
+  // Unrolled associative chain (e.g., s352 dot product unrolled by 5 via fmuladd/fadd,
+  // or unrolled s314/s316 min/max select chains).
   SmallPtrSet<Value *, 16> Visited;
-  if (PN.getType()->isFloatingPointTy() && feedsPHI(BackVal, &PN, L, Visited)) {
+  if (feedsPHI(BackVal, &PN, L, Visited)) {
     if (auto *BO = dyn_cast<BinaryOperator>(BackVal)) {
       auto Op = BO->getOpcode();
       if (Op == Instruction::FAdd || Op == Instruction::FMul)
-        return true;
+        return ReductionKind::FPReduction;
+      if (Op == Instruction::Add || Op == Instruction::Mul ||
+          Op == Instruction::Or || Op == Instruction::And ||
+          Op == Instruction::Xor)
+        return ReductionKind::Arithmetic;
+    }
+    if (auto *II = dyn_cast<IntrinsicInst>(BackVal)) {
+      Intrinsic::ID ID = II->getIntrinsicID();
+      if (ID == Intrinsic::fmuladd || ID == Intrinsic::fma)
+        return ReductionKind::FPReduction;
+      if (ID == Intrinsic::minnum || ID == Intrinsic::maxnum ||
+          ID == Intrinsic::minimum || ID == Intrinsic::maximum)
+        return ReductionKind::MinMax;
+    }
+    if (auto *SI = dyn_cast<SelectInst>(BackVal)) {
+      if (isMinMaxSelect(SI, &PN))
+        return ReductionKind::MinMax;
+      if (PN.getType()->isIntegerTy() && isArgMinMaxOrLastIndexSelect(SI, &PN, L)) {
+        // Distinguish argmin/argmax (condition uses a companion min/max value PHI)
+        // from find-last-match index (condition compares loaded element vs threshold).
+        if (auto *Cmp = dyn_cast<CmpInst>(SI->getCondition())) {
+          for (unsigned op = 0; op < 2; ++op) {
+            if (isa<PHINode>(Cmp->getOperand(op)) ||
+                isa<SelectInst>(Cmp->getOperand(op)))
+              return ReductionKind::ArgMinMax;
+          }
+        }
+        return ReductionKind::LastMatchIndex;
+      }
+      // Unrolled integer index select chain (e.g. s315 unrolled by 2 or s331 unrolled by 4).
+      if (PN.getType()->isIntegerTy()) {
+        // Check if every step on the back-edge is a select sharing a comparison.
+        Value *Cur = BackVal;
+        bool AllIdxSelects = true;
+        bool SawCompanionPhi = false;
+        unsigned Steps = 0;
+        while (Cur != &PN && Steps < 8) {
+          auto *CSel = dyn_cast<SelectInst>(Cur);
+          if (!CSel) {
+            AllIdxSelects = false;
+            break;
+          }
+          if (auto *Cmp = dyn_cast<CmpInst>(CSel->getCondition())) {
+            for (unsigned op = 0; op < 2; ++op) {
+              if (isa<PHINode>(Cmp->getOperand(op)) ||
+                  isa<SelectInst>(Cmp->getOperand(op)))
+                SawCompanionPhi = true;
+            }
+          }
+          Value *T = CSel->getTrueValue();
+          Value *F = CSel->getFalseValue();
+          // One branch should be an IV/trunc(IV), the other continues the chain.
+          auto isIVExpr = [&](Value *V) {
+            while (auto *C = dyn_cast<CastInst>(V))
+              V = C->getOperand(0);
+            if (auto *CPN = dyn_cast<PHINode>(V))
+              return CPN->getParent() == L->getHeader() && CPN != &PN;
+            if (auto *Add = dyn_cast<BinaryOperator>(V)) {
+              Value *LHS = Add->getOperand(0);
+              while (auto *C = dyn_cast<CastInst>(LHS))
+                LHS = C->getOperand(0);
+              if (auto *CPN = dyn_cast<PHINode>(LHS))
+                return Add->getOpcode() == Instruction::Add &&
+                       isa<ConstantInt>(Add->getOperand(1)) &&
+                       CPN->getParent() == L->getHeader() && CPN != &PN;
+            }
+            return false;
+          };
+          if (isIVExpr(T))
+            Cur = F;
+          else if (isIVExpr(F))
+            Cur = T;
+          else {
+            AllIdxSelects = false;
+            break;
+          }
+          ++Steps;
+        }
+        if (AllIdxSelects && Cur == &PN && Steps > 0)
+          return SawCompanionPhi ? ReductionKind::ArgMinMax
+                                 : ReductionKind::LastMatchIndex;
+      }
     }
   }
-  return false;
+  return ReductionKind::None;
+}
+
+static bool isSimpleReductionPHI(PHINode &PN, Loop *L) {
+  return classifyReductionPHI(PN, L) != ReductionKind::None;
 }
 
 static bool isConstantStepFPAccum(PHINode &PN, Loop *L) {
@@ -415,6 +551,9 @@ struct LoopStructureInfo {
   bool HasNonUnitOrCoupledStride = false;
   bool HasOrderedFPAccum = false;
   bool HasConstStepFPAccum = false;
+  bool HasMinMaxRed = false;
+  bool HasArgMinMaxRed = false;
+  bool HasLastIndexRed = false;
   bool HasNonVecCall = false;
   Instruction *SwitchInstPtr = nullptr;
   Instruction *ExitInstPtr = nullptr;
@@ -423,6 +562,9 @@ struct LoopStructureInfo {
   Instruction *MultiBranchInstPtr = nullptr;
   Instruction *StrideInstPtr = nullptr;
   Instruction *FPAccumInstPtr = nullptr;
+  Instruction *MinMaxInstPtr = nullptr;
+  Instruction *ArgMinMaxInstPtr = nullptr;
+  Instruction *LastIndexInstPtr = nullptr;
   Instruction *CallInstPtr = nullptr;
 };
 
@@ -548,27 +690,39 @@ static LoopStructureInfo inspectStructure(Loop *L, ScalarEvolution &SE) {
 
   if (Header && Latch) {
     for (PHINode &PN : Header->phis()) {
-      if (isSimpleReductionPHI(PN, L) && PN.getType()->isFloatingPointTy()) {
-        Value *BackVal = PN.getIncomingValueForBlock(Latch);
-        if (auto *I = dyn_cast<Instruction>(BackVal)) {
-          bool NeedsFastMath = false;
-          if (auto *BO = dyn_cast<BinaryOperator>(I)) {
-            NeedsFastMath = (BO->getOpcode() == Instruction::FAdd ||
-                             BO->getOpcode() == Instruction::FMul) &&
-                            !BO->hasAllowReassoc();
-          } else if (auto *II = dyn_cast<IntrinsicInst>(I)) {
-            Intrinsic::ID ID = II->getIntrinsicID();
-            NeedsFastMath = (ID == Intrinsic::fmuladd || ID == Intrinsic::fma) &&
-                            !II->hasAllowReassoc();
-          }
-          if (NeedsFastMath) {
-            Info.HasOrderedFPAccum = true;
-            if (isConstantStepFPAccum(PN, L))
-              Info.HasConstStepFPAccum = true;
-            if (!Info.FPAccumInstPtr)
-              Info.FPAccumInstPtr = I;
-          }
+      ReductionKind RK = classifyReductionPHI(PN, L);
+      Value *BackVal = PN.getIncomingValueForBlock(Latch);
+      auto *BackInst = dyn_cast_or_null<Instruction>(BackVal);
+      if (RK == ReductionKind::FPReduction && PN.getType()->isFloatingPointTy() && BackInst) {
+        bool NeedsFastMath = false;
+        if (auto *BO = dyn_cast<BinaryOperator>(BackInst)) {
+          NeedsFastMath = (BO->getOpcode() == Instruction::FAdd ||
+                           BO->getOpcode() == Instruction::FMul) &&
+                          !BO->hasAllowReassoc();
+        } else if (auto *II = dyn_cast<IntrinsicInst>(BackInst)) {
+          Intrinsic::ID ID = II->getIntrinsicID();
+          NeedsFastMath = (ID == Intrinsic::fmuladd || ID == Intrinsic::fma) &&
+                          !II->hasAllowReassoc();
         }
+        if (NeedsFastMath) {
+          Info.HasOrderedFPAccum = true;
+          if (isConstantStepFPAccum(PN, L))
+            Info.HasConstStepFPAccum = true;
+          if (!Info.FPAccumInstPtr)
+            Info.FPAccumInstPtr = BackInst;
+        }
+      } else if (RK == ReductionKind::MinMax && BackInst) {
+        Info.HasMinMaxRed = true;
+        if (!Info.MinMaxInstPtr)
+          Info.MinMaxInstPtr = BackInst;
+      } else if (RK == ReductionKind::ArgMinMax && BackInst) {
+        Info.HasArgMinMaxRed = true;
+        if (!Info.ArgMinMaxInstPtr)
+          Info.ArgMinMaxInstPtr = BackInst;
+      } else if (RK == ReductionKind::LastMatchIndex && BackInst) {
+        Info.HasLastIndexRed = true;
+        if (!Info.LastIndexInstPtr)
+          Info.LastIndexInstPtr = BackInst;
       }
     }
   }
@@ -680,6 +834,7 @@ struct PreciseRemarksPass : PassInfoMixin<PreciseRemarksPass> {
     auto &LAIs = FAM.getResult<LoopAccessAnalysis>(F);
     const DataLayout &DL = F.getParent()->getDataLayout();
     SourceSnippetCache SrcCache;
+    SmallSet<std::string, 16> SeenDepKeys;
 
     for (Loop *L : LI.getLoopsInPreorder()) {
       if (!L->isInnermost())
@@ -812,6 +967,15 @@ struct PreciseRemarksPass : PassInfoMixin<PreciseRemarksPass> {
             }
           }
 
+          // Deduplicate identical IR dependences mapped to the same source lines
+          // (e.g., multi-load stencils such as Seidel-2D).
+          std::string DepKey = std::string(Kind) + ":" +
+                               std::to_string(FirstLine) + ":" +
+                               std::to_string(SecondLine) + ":" +
+                               FirstArr + ":" + SecondArr;
+          if (!SeenDepKeys.insert(DepKey).second)
+            continue;
+
           OptimizationRemarkAnalysis R(DEBUG_TYPE, "PreciseDependence", Dst);
           R << "assumed " << Kind << " dependence between "
             << (FirstWrites ? "store '" : "load '") << FirstExpr << "' ("
@@ -889,6 +1053,70 @@ struct PreciseRemarksPass : PassInfoMixin<PreciseRemarksPass> {
           << (CS.UsedAsIndex ? "data-dependent or wrap-around array index"
                              : "non-reduction scalar carried across iterations")
           << "; suggestion: " << Sug;
+        ORE.emit(R);
+        ++Emitted;
+      }
+
+      // ------------------------------------------------------------------
+      // 3b. Ordered FP / min-max / argmin-max / last-match reductions
+      //     (checked before generic LAI.getReport() so unrolled dot products
+      //     like s352 are not misclassified as early-exit/bounds failures)
+      // ------------------------------------------------------------------
+      if (Emitted == 0 && SI.HasOrderedFPAccum && SI.FPAccumInstPtr) {
+        OptimizationRemarkAnalysis R(DEBUG_TYPE, "OrderedFP",
+                                     SI.FPAccumInstPtr);
+        std::string FPAdvice =
+            SI.HasConstStepFPAccum
+                ? "replace repeated constant accumulation (e.g. s += 2.0f) "
+                  "with a direct closed-form expression from loop index 'i' "
+                  "(e.g. 2.0f * (i + 1))"
+                : "floating-point reduction requires associative reordering "
+                  "(not semantics-preserving for arbitrary IEEE-754 inputs); "
+                  "either allow reassociation (e.g. fast-math/reduction pragma "
+                  "if tolerance permits) or use explicit multi-accumulator "
+                  "unrolling / pairwise tree reduction";
+        R << "assumed fp-reorder blocker at " << where(SI.FPAccumInstPtr)
+          << "; analysis verdict: ordered floating-point accumulation blocks "
+             "reassociation without fast-math; suggestion: " << FPAdvice;
+        ORE.emit(R);
+        ++Emitted;
+      }
+      if (Emitted == 0 && SI.HasArgMinMaxRed && SI.ArgMinMaxInstPtr) {
+        OptimizationRemarkAnalysis R(DEBUG_TYPE, "ArgMinMaxReduction",
+                                     SI.ArgMinMaxInstPtr);
+        R << "assumed fp-argminmax-reduction blocker at "
+          << where(SI.ArgMinMaxInstPtr)
+          << "; analysis verdict: coupled min/max value and index reduction "
+             "prevents straightforward auto-vectorization; suggestion: reduce "
+             "min/max lanes in parallel over fixed chunks (e.g. K=4 or 8) "
+             "tracking each lane's value and index, then combine lanes in a "
+             "scalar epilogue preserving tie-breaking and NaN semantics";
+        ORE.emit(R);
+        ++Emitted;
+      }
+      if (Emitted == 0 && SI.HasMinMaxRed && SI.MinMaxInstPtr) {
+        OptimizationRemarkAnalysis R(DEBUG_TYPE, "MinMaxReduction",
+                                     SI.MinMaxInstPtr);
+        R << "assumed fp-minmax-reduction blocker at "
+          << where(SI.MinMaxInstPtr)
+          << "; analysis verdict: ordered floating-point min/max reduction "
+             "requires reassociation or explicit lane reduction under strict "
+             "IEEE-754 semantics; suggestion: use explicit multi-lane min/max "
+             "accumulators (e.g. K=4 or 8) combined in a scalar epilogue, "
+             "preserving NaN/signed-zero behavior if required";
+        ORE.emit(R);
+        ++Emitted;
+      }
+      if (Emitted == 0 && SI.HasLastIndexRed && SI.LastIndexInstPtr) {
+        OptimizationRemarkAnalysis R(DEBUG_TYPE, "LastMatchIndex",
+                                     SI.LastIndexInstPtr);
+        R << "assumed find-last-index-reduction blocker at "
+          << where(SI.LastIndexInstPtr)
+          << "; analysis verdict: conditional last-match index reduction "
+             "blocks default auto-vectorization; suggestion: replace with a "
+             "reverse scalar scan breaking at the first match, or compute a "
+             "masked max-index reduction over chunks when all valid indices "
+             "exceed the initial sentinel";
         ORE.emit(R);
         ++Emitted;
       }
@@ -979,12 +1207,15 @@ struct PreciseRemarksPass : PassInfoMixin<PreciseRemarksPass> {
           << "); analysis verdict: conditional branch/store inside loop body "
              "defeats if-conversion or baseline cost model; suggestion: Clang "
              "often rejects a ternary select ('cond ? x : 0.0f') too -- for "
-             "conditional accumulations ('+='), prefer multiplicative masking "
-             "('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') so LLVM "
-             "emits unconditional fmul/fadd (caution: 0.0f * Inf yields NaN, so "
-             "only use when operands are finite or guard explicitly when exact "
-             "IEEE-754 NaN/Inf preservation is required); for independent "
-             "statements, split them into separate loops";
+             "conditional FP additive updates ('a[i] += expr' under 'cond'), "
+             "use IEEE-754 bit-blend masking with -0.0f so 0.0f*Inf NaN is "
+             "avoided and Clang vectorizes: "
+             "'float p = expr; unsigned u; __builtin_memcpy(&u,&p,4); "
+             "unsigned k = -(unsigned)(cond); u = (u & k) | (0x80000000u & ~k); "
+             "__builtin_memcpy(&p,&u,4); a[i] += p;' "
+             "(note: quietens SNaN to QNaN); for conditional assignment "
+             "('a[i] = cond ? t : f'), bit-blend 't' and 'f' bits instead; "
+             "for independent statements, split them into separate loops";
         ORE.emit(R);
         ++Emitted;
       }
@@ -996,11 +1227,13 @@ struct PreciseRemarksPass : PassInfoMixin<PreciseRemarksPass> {
           << "; analysis verdict: multi-block control flow (if/else/goto) "
              "inside loop body increases vectorization cost; suggestion: for "
              "index-range branches ('i < mid'), split the loop into two "
-             "branchless loops; for data-dependent conditional accumulations "
-             "('+='), use multiplicative masking ('float m = (cond) ? 1.0f : "
-             "0.0f; a[i] += m * expr;') instead of 'cond ? x : 0.0f' "
-             "(caution: 0.0f * Inf yields NaN when exact IEEE-754 semantics "
-             "must be preserved)";
+             "branchless loops; for data-dependent conditional FP additive "
+             "updates ('a[i] += expr' under 'cond'), use IEEE-754 bit-blend "
+             "masking with -0.0f ('unsigned u; __builtin_memcpy(&u,&p,4); "
+             "unsigned k = -(unsigned)(cond); u = (u & k) | (0x80000000u & ~k); "
+             "__builtin_memcpy(&p,&u,4); a[i] += p;') or bit-blend 't' and 'f' "
+             "bits for conditional assignment ('a[i] = cond ? t : f') instead "
+             "of '0.0f * expr' (avoids 0.0f*Inf NaN; quietens SNaN)";
         ORE.emit(R);
         ++Emitted;
       }
@@ -1013,29 +1246,10 @@ struct PreciseRemarksPass : PassInfoMixin<PreciseRemarksPass> {
              "inhibits baseline vectorization cost model; suggestion: if the "
              "condition compares loop index 'i' against a threshold (e.g. "
              "i+1 < mid), split into two separate branchless loops; otherwise "
-             "for conditional accumulations ('+='), use multiplicative masking "
-             "('float m = (cond) ? 1.0f : 0.0f; a[i] += m * expr;') "
-             "(caution: 0.0f * Inf yields NaN when exact IEEE-754 semantics "
-             "must be preserved)";
-        ORE.emit(R);
-        ++Emitted;
-      }
-      if (Emitted == 0 && SI.HasOrderedFPAccum && SI.FPAccumInstPtr) {
-        OptimizationRemarkAnalysis R(DEBUG_TYPE, "OrderedFP",
-                                     SI.FPAccumInstPtr);
-        std::string FPAdvice =
-            SI.HasConstStepFPAccum
-                ? "replace repeated constant accumulation (e.g. s += 2.0f) "
-                  "with a direct closed-form expression from loop index 'i' "
-                  "(e.g. 2.0f * (i + 1))"
-                : "floating-point reduction requires associative reordering "
-                  "(not semantics-preserving for arbitrary IEEE-754 inputs); "
-                  "either allow reassociation (e.g. fast-math/reduction pragma "
-                  "if tolerance permits) or use explicit multi-accumulator "
-                  "unrolling / pairwise tree reduction";
-        R << "assumed fp-reorder blocker at " << where(SI.FPAccumInstPtr)
-          << "; analysis verdict: ordered floating-point accumulation blocks "
-             "reassociation without fast-math; suggestion: " << FPAdvice;
+             "for conditional FP additive updates ('a[i] += expr'), use "
+             "IEEE-754 bit-blend masking with -0.0f ('__builtin_memcpy' to "
+             "unsigned, '(u & k) | (0x80000000u & ~k)', copy back) instead of "
+             "'0.0f * expr' (avoids 0.0f*Inf NaN; quietens SNaN)";
         ORE.emit(R);
         ++Emitted;
       }
@@ -1061,7 +1275,7 @@ struct PreciseRemarksPass : PassInfoMixin<PreciseRemarksPass> {
 // Plugin entry point: hook right before the loop vectorizer in -O3.
 extern "C" LLVM_ATTRIBUTE_WEAK ::llvm::PassPluginLibraryInfo
 llvmGetPassPluginInfo() {
-  return {LLVM_PLUGIN_API_VERSION, "PreciseRemarks", "0.3", [](PassBuilder &PB) {
+  return {LLVM_PLUGIN_API_VERSION, "PreciseRemarks", "0.5", [](PassBuilder &PB) {
             PB.registerVectorizerStartEPCallback(
                 [](FunctionPassManager &FPM, OptimizationLevel) {
                   FPM.addPass(PreciseRemarksPass());

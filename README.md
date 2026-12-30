@@ -1,6 +1,6 @@
 # NEW: compiler-level code (Layer 2)
 
-`compiler/PreciseRemarks.cpp` is a real LLVM pass plugin (181 lines of C++) that runs
+`compiler/PreciseRemarks.cpp` is a real LLVM pass plugin (1,284 lines of C++) that runs
 inside Clang -O3, reads LLVM's LoopAccessAnalysis, and emits structured dependence
 remarks. See `compiler/README.md`. Everything under `src/` is external Python tooling
 (Layer 1). `src/analyze_results.py` reproduces the numbers in the write-up.

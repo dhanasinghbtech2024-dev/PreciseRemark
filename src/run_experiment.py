@@ -186,6 +186,8 @@ def run_one(client, models, loop_entry, condition, temperature, trial_idx, workd
         "used_restrict": used_restrict,
         "used_pragma": used_pragma,
         "pure_source_ok": False,
+        "strict_no_ov_ok": False,
+        "strict_ok": False,
         "attempts": agent_result["attempts"],
         "model_used": agent_result.get("model_used", "unknown"),
         "remark_count": remark_count,
@@ -229,6 +231,12 @@ def run_one(client, models, loop_entry, condition, temperature, trial_idx, workd
             and row["semantically_equivalent"] is True
             and not used_restrict and not used_pragma
         )
+        if strict_diff:
+            ov_pass = (row["overlap_ok"] == "") or (row["overlap_ok"] is True)
+            row["strict_no_ov_ok"] = bool(
+                row["pure_source_ok"] and row["multi_ok"] is True and row["nan_inf_ok"] is True
+            )
+            row["strict_ok"] = bool(row["strict_no_ov_ok"] and ov_pass)
         if run_bench and row["pure_source_ok"]:
             try:
                 blen = max(loop_entry.get("length", 1024), 4096) if not any(x in loop_entry["name"] for x in ("pb_trisolv","pb_atax","pb_bicg","pb_gesummv","pb_mvt","pb_gemver","pb_gemm","pb_jacobi2d","pb_seidel2d","pb_fdtd2d","pb_syrk_row","pb_cholesky_row")) else 1024
@@ -260,6 +268,8 @@ FIELDNAMES = [
     "used_restrict",
     "used_pragma",
     "pure_source_ok",
+    "strict_no_ov_ok",
+    "strict_ok",
     "attempts",
     "model_used",
     "remark_count",
@@ -307,6 +317,8 @@ def main():
                         help="Extra compiler flags (e.g. --extra-cflags -march=native).")
     parser.add_argument("--strict-diff", action="store_true",
                         help="Run multi-size/seed, NaN/Inf, and overlapping-buffer checks.")
+    parser.add_argument("--interleave", action="store_true",
+                        help="Interleave all conditions per (temperature, trial, loop) to eliminate temporal model drift.")
     parser.add_argument("--bench", action="store_true",
                         help="Benchmark median runtime speedup for pure_source_ok outputs.")
     parser.add_argument("--no-resume", action="store_true",
@@ -397,15 +409,26 @@ def main():
 
     try:
         tasks = []
-        for loop_entry in loops:
-            for condition in conditions:
-                for temperature in temperatures:
-                    for trial in range(args.trials):
-                        key = (loop_entry["name"], condition, temperature, trial)
-                        if key in completed:
-                            skipped_this_run += 1
-                        else:
-                            tasks.append((loop_entry, condition, temperature, trial))
+        if args.interleave:
+            for temperature in temperatures:
+                for trial in range(args.trials):
+                    for loop_entry in loops:
+                        for condition in conditions:
+                            key = (loop_entry["name"], condition, temperature, trial)
+                            if key in completed:
+                                skipped_this_run += 1
+                            else:
+                                tasks.append((loop_entry, condition, temperature, trial))
+        else:
+            for loop_entry in loops:
+                for condition in conditions:
+                    for temperature in temperatures:
+                        for trial in range(args.trials):
+                            key = (loop_entry["name"], condition, temperature, trial)
+                            if key in completed:
+                                skipped_this_run += 1
+                            else:
+                                tasks.append((loop_entry, condition, temperature, trial))
 
         if args.workers <= 1:
             for loop_entry, condition, temperature, trial in tasks:
@@ -438,7 +461,7 @@ def main():
                         "compiled": False, "vectorized": False,
                         "semantically_equivalent": None,
                         "used_restrict": False, "used_pragma": False,
-                        "pure_source_ok": False,
+                        "pure_source_ok": False, "strict_no_ov_ok": False, "strict_ok": False,
                         "attempts": 0, "model_used": "failed", "remark_count": 0,
                         "cflags": " ".join(args.extra_cflags) if args.extra_cflags else "-O3",
                         "multi_ok": "", "nan_inf_ok": "", "overlap_ok": "",
@@ -509,7 +532,7 @@ def main():
                         "compiled": False, "vectorized": False,
                         "semantically_equivalent": None,
                         "used_restrict": False, "used_pragma": False,
-                        "pure_source_ok": False,
+                        "pure_source_ok": False, "strict_no_ov_ok": False, "strict_ok": False,
                         "attempts": 0, "model_used": "failed", "remark_count": 0,
                         "cflags": " ".join(args.extra_cflags) if args.extra_cflags else "-O3",
                         "multi_ok": "", "nan_inf_ok": "", "overlap_ok": "",
