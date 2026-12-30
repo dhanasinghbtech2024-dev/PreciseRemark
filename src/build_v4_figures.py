@@ -365,7 +365,6 @@ def main():
     fig_ablation()
     fig_speedup()
     fig_extra_suite("results_native43_v4.csv", "fig_native43_v4", "TSVC Native-Hard-43 (-O3 -march=native)")
-    fig_extra_suite("results_heldout11_v4.csv", "fig_heldout11_v4", "Held-Out PolyBench/HPC-11 (-O3)")
     fig_qwen7b()
     fig_v5_strict()
 
