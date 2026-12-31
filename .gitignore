@@ -33,3 +33,7 @@ results/*.exe
 # Python cache
 __pycache__/
 *.py[cod]
+
+# Paper draft (kept locally; edited separately by co-authors)
+paper_latex/
+paper_latex_overleaf.zip
