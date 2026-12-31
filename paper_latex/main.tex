@@ -10,6 +10,9 @@
 \usepackage[hidelinks,colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!65!black]{hyperref}
 
 \graphicspath{{figures/}}
+\setlength{\textfloatsep}{11pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{11pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{9pt plus 2pt minus 2pt}
 
 \lstdefinestyle{cstyle}{
   language=C,
@@ -267,7 +270,7 @@ Table~\ref{tab:main} and Fig.~\ref{fig:split} report both aggregate results and 
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.92\textwidth]{fig_split_v4.pdf}
+  \includegraphics[width=0.80\textwidth]{fig_split_v4.pdf}
   \caption{Disaggregated \textsc{PURE\_SOURCE} success rates on \texttt{HARD-46} under Clang~18.1.8 \texttt{-O3}, separating the 14 cost-model loops solved by \texttt{-march=native} from the 32 loops still unvectorized under \texttt{-march=native}. Nearly all gains over \texttt{no\_remarks} originate in \texttt{Native-14}.}
   \label{fig:split}
 \end{figure*}
@@ -395,7 +398,7 @@ To match Deo et al.'s open-weight model family~\cite{deo2026remarks,qwen2024code
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.92\textwidth]{fig_qwen7b_v5.pdf}
+  \includegraphics[width=0.80\textwidth]{fig_qwen7b_v5.pdf}
   \caption{Open-weight \texttt{Qwen2.5-Coder-7B-Instruct} results (2,040 zero-error trials, \texttt{-O3}, 0.0\% pragmas under v4): (a)~\textsc{PreciseRemarks}~v4 lifts \textsc{PURE\_SOURCE} dramatically on \texttt{Hard-57}, \texttt{Hard-46}, \texttt{Native-14}, \texttt{Hard-32}, and untouched \texttt{Held-Out PolyBench/HPC}; (b)~requiring strict \texttt{NaN/Inf} and overlapping-buffer checks reduces \texttt{Native-14} and \texttt{Held-Out-11} sharply, while \texttt{Hard-32} retains 100\% \texttt{NaN/Inf} compliance (71/71).}
   \label{fig:qwen}
 \end{figure*}
@@ -444,7 +447,7 @@ Four findings reshape how our Gemini results should be interpreted:
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.95\textwidth]{fig_qwen_v5.pdf}
+  \includegraphics[width=0.83\textwidth]{fig_qwen_v5.pdf}
   \caption{Open-weight \texttt{Qwen2.5-Coder-7B-Instruct} frozen-\textsc{v5} evaluation (2,760 zero-error trials, \texttt{-O3}, tag \texttt{v5.0-pass-frozen}): (a)~on 35 untouched held-out loops, v5 triples both baselines on \textsc{STRICT} (28.6\% vs.\ 9.4\%/8.9\%, exact Holm $p\le 0.0052$); (b)~paired v4 vs.\ v5 comparison on \texttt{HARD-57}/\texttt{NATIVE-14} reveals a synthesis-vs.-soundness trade-off where raw \textsc{PURE\_SOURCE} falls significantly (24.4\%$\rightarrow$15.8\%, Holm $p=0.0209$) while \textsc{STRICT} rises (\texttt{NATIVE-14}: 5.7\%$\rightarrow$16.4\%); (c)~\texttt{CLOCK\_MONOTONIC} median speedups of \textsc{STRICT} winners, showing both up to 7.59$\times$ gains (\texttt{s453}) and both $<1\times$ regressions (\texttt{hv\_early\_break}, \texttt{hv\_iir1\_with\_indep}).}
   \label{fig:qwenv5}
 \end{figure*}
@@ -467,7 +470,7 @@ Fig.~\ref{fig:ablation} reveals two decisive findings:
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.92\textwidth]{fig_ablation_v4.pdf}
+  \includegraphics[width=0.80\textwidth]{fig_ablation_v4.pdf}
   \caption{Component ablation (324 trials, \texttt{gemini-3.5-flash-lite}, $T\in\{0.2, 0.8\}$, 0 API failures) separating 14 cost-model loops from 4 pure memory-dependence loops. Pass-routed concise prescriptions (\texttt{Sug.\ Only}) win on both subsets; \texttt{Generic Mask Tip} fails to help memory-dependence loops.}
   \label{fig:ablation}
 \end{figure*}
@@ -483,7 +486,7 @@ To fix this root cause without overfitting, we built \textbf{\textsc{PreciseRema
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.95\textwidth]{fig_v5_strict.pdf}
+  \includegraphics[width=0.83\textwidth]{fig_v5_strict.pdf}
   \caption{Strict-primary \textsc{PreciseRemarks}~v5 interleaved evaluation (\texttt{gemini-3.5-flash-lite}, tag \texttt{v5.0-pass-frozen}): (a)~on 35 untouched held-out loops, v5 more than doubles both baselines on \textsc{STRICT} (46.2\% vs.\ 21.9\%/21.4\%, Holm $p\le 0.012$) with 109/109 \texttt{NaN}/\texttt{Inf} compliance; (b)~on \texttt{HARD-57}, v5 leads modestly without reaching overall significance vs.\ \texttt{no\_remarks}; (c)~replacing multiplicative masking (\texttt{v4}, \texttt{HO-11}) with IEEE-754 bit-blend \texttt{-0.0f} masking (\texttt{v5}, \texttt{HO-35}) turns 0.0\% \textsc{STRICT} into 46.2\% (different held-out sets noted explicitly).}
   \label{fig:v5strict}
 \end{figure*}
@@ -545,7 +548,7 @@ We re-tested 82 unique \textsc{PURE\_SOURCE} winners from \texttt{HARD-46} acros
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.92\textwidth]{fig_speedup_v4.pdf}
+  \includegraphics[width=0.74\textwidth]{fig_speedup_v4.pdf}
   \caption{Actual runtime speedup (log scale, \texttt{LEN=4096}) of all 26 unique \textsc{PURE\_SOURCE} winners from \texttt{gemini-3.5-flash-lite} (\textsc{Pass~v3}). Red bars denote \texttt{-O3} rewrites that fail IEEE-754 \texttt{NaN}/\texttt{Inf} checks due to multiplicative masking. Vectorization yields large wins (up to 31.4$\times$ on \texttt{s243}) as well as real regressions (\texttt{s482}, \texttt{s277}, \texttt{s124}, \texttt{s2711} native).}
   \label{fig:speedup}
 \end{figure*}
@@ -588,15 +591,18 @@ We presented \textsc{PreciseRemarks}, a read-only five-stage LLVM~18 pass plugin
 \bibliography{references}
 
 \clearpage
+\onecolumn
+\appendix
 \section{Complete 46-Loop Empirical Appendix}
-Table~\ref{tab:appendix} reports exact \textsc{PURE\_SOURCE} counts for all 46 core TSVC loops under default \texttt{-O3}.
+\noindent Table~\ref{tab:appendix} reports exact \textsc{PURE\_SOURCE} counts for all 46 core TSVC loops under default \texttt{-O3}.
+\vspace{8pt}
 
-\begin{table*}[!t]
+\begin{table}[!htbp]
 \centering
 \caption{Complete Per-Loop \textsc{PURE\_SOURCE} Counts on \texttt{HARD-46} (\texttt{-O3}; \texttt{Nat}: vectorizes under \texttt{-O3 -march=native})}
 \label{tab:appendix}
-\scriptsize
-\setlength{\tabcolsep}{4.5pt}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
 \begin{tabular}{llc|cccc|ccc}
 \toprule
  & & & \multicolumn{4}{c|}{\textbf{\texttt{gemini-3.5-flash-lite} (out of 9)}} & \multicolumn{3}{c}{\textbf{\texttt{gemini-3.1-flash-lite} (out of 6)}} \\
@@ -650,7 +656,6 @@ Table~\ref{tab:appendix} reports exact \textsc{PURE\_SOURCE} counts for all 46 c
 \texttt{s482} & early-exit & -- & 9/9 & 8/9 & 9/9 & 9/9 & 6/6 & 5/6 & 6/6 \\
 \bottomrule
 \end{tabular}
-\vspace{-4pt}
-\end{table*}
+\end{table}
 
 \end{document}
